@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Class-Wise Student Directory (Teacher / Admin Access Only) | Sathsarani Science Academy</title>
+    <link rel="icon" type="image/x-icon" href="assets/images/favicon.ico">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script>
+        // STRICT ACCESS CONTROL: ONLY TEACHER OR ADMIN CAN ACCESS
+        if (sessionStorage.getItem('admin_authenticated') !== 'true') {
+            window.location.href = 'admin_login.html?redirect=students_directory.html';
+        }
+
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cinzel: ['Cinzel', 'serif'],
+                        rajdhani: ['Rajdhani', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="antialiased text-slate-100 min-h-screen flex flex-col justify-between">
+
+    <!-- Header Navigation -->
+    <header class="bg-slate-950/90 border-b border-rose-900/40 sticky top-0 z-50 backdrop-blur-md no-print">
+        <div class="max-w-7xl mx-auto px-4 flex justify-between items-center h-20">
+            <div class="flex items-center space-x-3">
+                <img src="assets/images/logo.png" alt="Logo" class="h-12 w-12 object-contain rounded-xl border border-amber-500/30 p-1 bg-slate-950">
+                <div>
+                    <h1 class="text-xl font-bold font-cinzel text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-400 to-rose-400 branding-academy-name">
+                        SCIENCE with SHESHADI
+                    </h1>
+                    <p class="text-xs text-amber-400 font-rajdhani tracking-widest uppercase">Class-Wise Student Directory • Teacher Access</p>
+                </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="flex items-center space-x-3">
+                <a href="teacher_documents.html" class="bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-cyan-500/40 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition">
+                    <i class="fa-solid fa-folder-tree"></i>
+                    <span>Teacher Document Vault</span>
+                </a>
+                <a href="admin.html" class="bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>Teacher Dashboard</span>
+                </a>
+                <button onclick="logoutAdmin()" class="bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/40 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full space-y-8">
+
+        <!-- Top Directory Showcase Banner -->
+        <section class="glass-panel p-6 sm:p-8 relative overflow-hidden border-rose-500/30">
+            <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                <div class="flex items-center space-x-5">
+                    <img src="assets/images/teacher_banner.png" alt="Teacher Avatar" class="branding-teacher-photo w-20 h-24 sm:w-24 sm:h-28 object-cover rounded-2xl border-2 border-amber-400 shadow-xl bg-slate-950">
+                    <div class="space-y-1">
+                        <div class="flex items-center space-x-2">
+                            <span class="px-3 py-0.5 bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-bold rounded-full uppercase tracking-wider">
+                                Restricted Teacher Area
+                            </span>
+                            <span class="px-3 py-0.5 bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-mono font-bold rounded-full branding-motto">
+                                UNDERSTAND TODAY, SUCCEED TOMORROW
+                            </span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-bold font-cinzel text-slate-100">All Enrolled Students Directory (Class-Wise)</h2>
+                        <p class="text-xs text-slate-300">
+                            Teacher view across Grade 6, 7, 8, 9, 10, and 11. Access individual evaluation records, generate QR passes, or send direct WhatsApp alerts.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+                    <div class="bg-slate-950/90 border border-slate-700 px-4 py-2.5 rounded-2xl text-center">
+                        <span class="text-xs text-slate-400 block">Total Students</span>
+                        <span id="totalStudentsCount" class="text-xl font-bold font-cinzel text-amber-300">13</span>
+                    </div>
+                    <div class="bg-slate-950/90 border border-slate-700 px-4 py-2.5 rounded-2xl text-center">
+                        <span class="text-xs text-slate-400 block">Active Grades</span>
+                        <span class="text-xl font-bold font-cinzel text-cyan-300">6 Grades</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search Bar and Class-Wise Filter Buttons -->
+        <section class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="relative flex-grow max-w-md">
+                    <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                    <input type="text" id="dirSearchInput" placeholder="Search student name, ID or grade..." class="w-full bg-slate-950 border border-slate-700 rounded-xl pl-11 pr-4 py-2.5 text-sm focus:outline-none focus:border-amber-400 text-slate-100">
+                </div>
+
+                <div class="flex items-center space-x-2 text-xs text-slate-400 font-mono">
+                    <i class="fa-solid fa-filter text-amber-400"></i>
+                    <span>Filter By Class:</span>
+                </div>
+            </div>
+
+            <!-- Grade Filter Pills -->
+            <div id="gradeFilterContainer" class="flex flex-wrap gap-2 pt-1 pb-2 overflow-x-auto">
+                <button onclick="filterByGrade('All')" class="grade-filter-btn px-4 py-2 text-xs font-bold rounded-xl border border-amber-400 bg-amber-500 text-slate-950 transition active font-extrabold" data-grade="All">
+                    All Grades
+                </button>
+                <button onclick="filterByGrade('06 - Science')" class="grade-filter-btn px-4 py-2 text-xs font-bold rounded-xl border border-slate-700 bg-slate-900/80 text-slate-300 hover:border-amber-400/50 transition" data-grade="06 - Science">
+                    Grade 06
+                </button>
+                <button onclick="filterByGrade('07 - Science')" class="grade-filter-btn px-4 py-2 text-xs font-bold rounded-xl border border-slate-700 bg-slate-900/80 text-slate-300 hover:border-amber-400/50 transition" data-grade="07 - Science">
+                    Grade 07
+                </button>
+                <button onclick="filterByGrade('08 - Science')" class="grade-filter-btn px-4 py-2 text-xs font-bold rounded-xl border border-slate-700 bg-slate-900/80 text-slate-300 hover:border-amber-400/50 transition" data-grade="08 - Science">
+                    Grade 08
+                </button>
+                <button onclick="filterByGrade('09 - Science')" class="grade-filter-btn px-4 py-2 text-xs font-bold rounded-xl border border-slate-700 bg-slate-900/80 text-slate-300 hover:border-amber-400/50 transition" data-grade="09 - Science">
+                    Grade 09
+                </button>
+                <button onclick="filterByGrade('10 - Science')" class="grade-filter-btn px-4 py-2 text-xs font-bold rounded-xl border border-slate-700 bg-slate-900/80 text-slate-300 hover:border-amber-400/50 transition" data-grade="10 - Science">
+                    Grade 10
+                </button>
+                <button onclick="filterByGrade('11 - Science')" class="grade-filter-btn px-4 py-2 text-xs font-bold rounded-xl border border-slate-700 bg-slate-900/80 text-slate-300 hover:border-amber-400/50 transition" data-grade="11 - Science">
+                    Grade 11
+                </button>
+            </div>
+        </section>
+
+        <!-- Student Cards Grid -->
+        <section id="directoryCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Populated via JavaScript -->
+        </section>
+
+    </main>
+
+    <!-- QR Code & Parent WhatsApp Quick Modal -->
+    <div id="dirQrModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-slate-900 border border-amber-500/50 rounded-3xl p-6 sm:p-8 max-w-sm w-full text-center space-y-5 shadow-2xl">
+            <div class="flex justify-between items-center pb-2 border-b border-slate-800">
+                <h3 class="text-lg font-bold font-cinzel text-amber-300" id="dirModalStudentName">Student Pass</h3>
+                <button onclick="closeDirQrModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <div class="p-4 bg-white rounded-2xl flex justify-center items-center shadow-inner mx-auto w-48 h-48">
+                <div id="dirModalQrCanvas"></div>
+            </div>
+
+            <p class="text-xs text-slate-400 font-mono" id="dirModalStudentId">ST-XXXXX</p>
+            
+            <div class="space-y-2">
+                <a id="dirModalDirectLink" href="#" target="_blank" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-2.5 rounded-xl text-xs uppercase flex items-center justify-center space-x-2 transition shadow-md">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                    <span>Open Student Portal</span>
+                </a>
+                <button onclick="closeDirQrModal()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-2 rounded-xl text-xs transition">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Background Customizer Quick Action -->
+    <div class="fixed bottom-4 right-4 z-40 no-print">
+        <button onclick="toggleQuickBgModal()" title="Customize Page Background" class="bg-slate-900/90 hover:bg-slate-800 text-amber-400 border border-amber-500/40 px-3.5 py-2.5 rounded-full text-xs font-bold shadow-2xl flex items-center space-x-2 backdrop-blur-md transition">
+            <i class="fa-solid fa-palette text-sm"></i>
+            <span class="hidden sm:inline">Edit Background</span>
+        </button>
+    </div>
+
+    <!-- Quick Background Modal -->
+    <div id="quickBgModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-slate-900 border border-amber-500/50 rounded-3xl p-6 max-w-md w-full space-y-4 shadow-2xl">
+            <div class="flex justify-between items-center pb-2 border-b border-slate-800">
+                <h3 class="text-base font-bold font-cinzel text-amber-300"><i class="fa-solid fa-image mr-2"></i>Edit Page Background</h3>
+                <button onclick="toggleQuickBgModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p class="text-xs text-slate-400">Teacher / Admin control to customize background photo for this page or globally.</p>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Upload Photo / Image:</label>
+                    <input type="file" id="quickBgFile" accept="image/*" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2 text-xs text-slate-300 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-amber-500 file:text-slate-950 file:font-bold file:text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Or Image URL:</label>
+                    <input type="url" id="quickBgUrl" placeholder="https://example.com/photo.jpg" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-400">
+                </div>
+                <div class="flex items-center space-x-2 pt-2">
+                    <button onclick="applyQuickBg(false)" class="flex-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-2 rounded-xl text-xs transition">Apply This Page</button>
+                    <button onclick="applyQuickBg(true)" class="flex-1 bg-rose-600 hover:bg-rose-500 text-white font-bold py-2 rounded-xl text-xs transition">Apply Globally</button>
+                </div>
+                <button onclick="resetQuickBg()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs py-1.5 rounded-xl border border-slate-700 transition">Reset to Default</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 border-t border-slate-800 py-6 text-center text-xs text-slate-500">
+        <p>&copy; 2026 Sathsarani Science Academy. Confidential Student Directory. Teacher & Admin Access Only.</p>
+    </footer>
+
+    <!-- Core LMS Engine & Directory Scripts -->
+    <script src="assets/js/lms-core.js"></script>
+    <script>
+        let allStudents = [];
+        let currentGradeFilter = "All";
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (window.LMSCore) {
+                window.LMSCore.applyThemeAndBranding('students_directory');
+                allStudents = await window.LMSCore.getStudents();
+                renderDirectory();
+            }
+
+            document.getElementById('dirSearchInput').addEventListener('input', (e) => {
+                renderDirectory(e.target.value);
+            });
+        });
+
+        function logoutAdmin() {
+            sessionStorage.removeItem('admin_authenticated');
+            window.location.href = 'admin_login.html';
+        }
+
+        function filterByGrade(grade) {
+            currentGradeFilter = grade;
+            document.querySelectorAll('.grade-filter-btn').forEach(btn => {
+                if (btn.getAttribute('data-grade') === grade) {
+                    btn.classList.add('border-amber-400', 'bg-amber-500', 'text-slate-950', 'active', 'font-extrabold');
+                    btn.classList.remove('border-slate-700', 'bg-slate-900/80', 'text-slate-300');
+                } else {
+                    btn.classList.remove('border-amber-400', 'bg-amber-500', 'text-slate-950', 'active', 'font-extrabold');
+                    btn.classList.add('border-slate-700', 'bg-slate-900/80', 'text-slate-300');
+                }
+            });
+            renderDirectory(document.getElementById('dirSearchInput').value);
+        }
+
+        function renderDirectory(query = "") {
+            const container = document.getElementById('directoryCardsGrid');
+            container.innerHTML = "";
+
+            const cleanQ = query.trim().toLowerCase();
+
+            const filtered = allStudents.filter(st => {
+                const info = st.student_info || {};
+                const matchesGrade = (currentGradeFilter === "All") || 
+                                     (info.grade_class && info.grade_class.toLowerCase().includes(currentGradeFilter.toLowerCase())) ||
+                                     (currentGradeFilter.includes(info.grade_class || ''));
+                
+                const matchesQuery = !cleanQ || 
+                                     (info.name && info.name.toLowerCase().includes(cleanQ)) ||
+                                     (info.student_id && info.student_id.toLowerCase().includes(cleanQ)) ||
+                                     (info.grade_class && info.grade_class.toLowerCase().includes(cleanQ));
+                
+                return matchesGrade && matchesQuery;
+            });
+
+            document.getElementById('totalStudentsCount').textContent = allStudents.length;
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full glass-panel p-12 text-center space-y-3">
+                        <i class="fa-solid fa-user-slash text-4xl text-slate-500"></i>
+                        <h4 class="text-lg font-bold font-cinzel text-slate-300">No student records found</h4>
+                        <p class="text-xs text-slate-400">Try adjusting your grade filter or search query.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach(st => {
+                const info = st.student_info || {};
+                const summary = st.summary || {};
+                const portalUrl = window.LMSCore ? window.LMSCore.getStudentDirectUrl(info.student_id) : `student.html?id=${info.student_id}`;
+
+                const card = document.createElement('div');
+                card.className = "glass-panel p-6 space-y-5 hover:border-amber-400/50 transition duration-300 flex flex-col justify-between";
+
+                card.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="flex items-start justify-between">
+                            <div class="flex items-center space-x-3">
+                                <img src="${info.avatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=' + info.student_id}" alt="${info.name}" class="w-14 h-14 rounded-2xl border-2 border-amber-400 shadow-md bg-slate-950 object-cover">
+                                <div>
+                                    <h4 class="font-bold text-base text-slate-100 font-cinzel">${info.name}</h4>
+                                    <span class="text-xs font-mono text-amber-400 font-bold">${info.student_id}</span>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-500/20 border border-rose-500/40 text-rose-300 uppercase tracking-wider">
+                                ${info.grade_class || '06 - Science'}
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 text-xs bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+                            <div>
+                                <span class="text-slate-400 block text-[10px]">Avg Unit Test:</span>
+                                <span class="font-bold text-emerald-400 font-mono">${summary.average_unit_test ? summary.average_unit_test + '%' : '0% (Unrecorded)'}</span>
+                            </div>
+                            <div>
+                                <span class="text-slate-400 block text-[10px]">Attendance:</span>
+                                <span class="font-bold text-amber-300 font-mono">${summary.attendance || '95%'}</span>
+                            </div>
+                            <div class="col-span-2 pt-1 border-t border-slate-800/80">
+                                <span class="text-slate-400 block text-[10px]">Parent WhatsApp:</span>
+                                <span class="font-mono text-slate-300">${info.parent_whatsapp || '+94 77 161 4260'}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2 pt-2 border-t border-slate-800">
+                        <a href="${portalUrl}" target="_blank" class="w-full bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-slate-950 font-bold py-2.5 rounded-xl text-xs uppercase tracking-wider flex items-center justify-center space-x-2 transition shadow-md">
+                            <i class="fa-solid fa-graduation-cap"></i>
+                            <span>View Academic Scorecard</span>
+                        </a>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="showDirQr('${info.name}', '${info.student_id}', '${portalUrl}')" class="bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 py-2 rounded-xl text-xs font-semibold flex items-center justify-center space-x-1.5 transition">
+                                <i class="fa-solid fa-qrcode text-amber-400"></i>
+                                <span>QR Pass</span>
+                            </button>
+                            <a href="https://wa.me/${(info.parent_whatsapp || '94771614260').replace(/[^0-9]/g, '')}?text=Dear%20Parent,%20here%20is%20the%20official%20Science%20Academic%20Report%20link%20for%20${encodeURIComponent(info.name)}:%20${encodeURIComponent(portalUrl)}" target="_blank" class="bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 py-2 rounded-xl text-xs font-semibold flex items-center justify-center space-x-1.5 transition text-center">
+                                <i class="fa-brands fa-whatsapp text-emerald-400"></i>
+                                <span>WhatsApp</span>
+                            </a>
+                        </div>
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+        }
+
+        function showDirQr(name, id, url) {
+            document.getElementById('dirModalStudentName').textContent = name;
+            document.getElementById('dirModalStudentId').textContent = id;
+            document.getElementById('dirModalDirectLink').href = url;
+
+            const qrContainer = document.getElementById('dirModalQrCanvas');
+            qrContainer.innerHTML = '';
+            new QRCode(qrContainer, {
+                text: url,
+                width: 160,
+                height: 160,
+                colorDark: "#000000",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+
+            document.getElementById('dirQrModal').classList.remove('hidden');
+        }
+
+        function closeDirQrModal() {
+            document.getElementById('dirQrModal').classList.add('hidden');
+        }
+
+        function toggleQuickBgModal() {
+            document.getElementById('quickBgModal').classList.toggle('hidden');
+        }
+
+        function applyQuickBg(isGlobal) {
+            const fileInput = document.getElementById('quickBgFile');
+            const urlInput = document.getElementById('quickBgUrl');
+            const targetKey = isGlobal ? 'global' : 'students_directory';
+
+            if (fileInput.files && fileInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    window.LMSCore.savePageBackground(targetKey, e.target.result);
+                    window.LMSCore.applyBackground('students_directory');
+                    toggleQuickBgModal();
+                    alert(`Background photo saved ${isGlobal ? 'globally for all pages' : 'for this page'}!`);
+                };
+                reader.readAsDataURL(fileInput.files[0]);
+            } else if (urlInput.value.trim() !== '') {
+                window.LMSCore.savePageBackground(targetKey, urlInput.value.trim());
+                window.LMSCore.applyBackground('students_directory');
+                toggleQuickBgModal();
+                alert(`Background photo saved ${isGlobal ? 'globally for all pages' : 'for this page'}!`);
+            } else {
+                alert('Please upload an image file or enter an image URL.');
+            }
+        }
+
+        function resetQuickBg() {
+            window.LMSCore.savePageBackground('students_directory', '');
+            window.LMSCore.applyBackground('students_directory');
+            toggleQuickBgModal();
+            alert('Background reset to default.');
+        }
+    </script>
+</body>
+</html>

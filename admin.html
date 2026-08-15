@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Educator Management Portal | Sathsarani Science Academy LMS</title>
+    <link rel="icon" type="image/x-icon" href="assets/images/favicon.ico">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script>
+        if (sessionStorage.getItem('admin_authenticated') !== 'true') {
+            window.location.href = 'admin_login.html?redirect=admin.html';
+        }
+
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cinzel: ['Cinzel', 'serif'],
+                        rajdhani: ['Rajdhani', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="antialiased text-slate-100 min-h-screen flex flex-col justify-between">
+
+    <!-- Header Navigation -->
+    <header class="bg-slate-950/90 border-b border-rose-900/40 sticky top-0 z-50 backdrop-blur-md no-print">
+        <div class="max-w-7xl mx-auto px-4 flex justify-between items-center h-20">
+            <div class="flex items-center space-x-3">
+                <img src="assets/images/logo.png" alt="Logo" class="h-12 w-12 object-contain rounded-xl border border-amber-500/30 p-1 bg-slate-950">
+                <div>
+                    <h1 class="text-xl font-bold font-cinzel text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-400 to-rose-400 branding-academy-name">
+                        SCIENCE with SHESHADI
+                    </h1>
+                    <p class="text-xs text-amber-400 font-rajdhani tracking-widest uppercase">Educator LMS Management Hub</p>
+                </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="flex items-center space-x-3">
+                <a href="teacher_documents.html" class="bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-cyan-500/40 px-3 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition">
+                    <i class="fa-solid fa-folder-tree"></i>
+                    <span class="hidden sm:inline">Teacher Doc Vault</span>
+                </a>
+                <a href="students_directory.html" class="bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/40 px-3 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition">
+                    <i class="fa-solid fa-users"></i>
+                    <span class="hidden sm:inline">Students Directory</span>
+                </a>
+                <button onclick="logoutAdmin()" class="bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/40 px-3 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Top Admin Tabs Navigation Bar -->
+    <section class="bg-slate-950/80 border-b border-slate-800 py-2.5 px-4 overflow-x-auto no-print">
+        <div class="max-w-7xl mx-auto flex space-x-3 text-xs font-bold">
+            <button onclick="switchAdminTab('students')" id="adtab-btn-students" class="px-4 py-2 rounded-xl active bg-amber-500 text-slate-950 border border-amber-400 flex items-center space-x-2 transition">
+                <i class="fa-solid fa-user-graduate"></i>
+                <span>Student Academic Editor</span>
+            </button>
+            <button onclick="switchAdminTab('branding')" id="adtab-btn-branding" class="px-4 py-2 rounded-xl bg-slate-900 text-slate-300 border border-slate-700 hover:border-amber-400/50 flex items-center space-x-2 transition">
+                <i class="fa-solid fa-sliders text-amber-400"></i>
+                <span>ERP Branding & Teacher Profile</span>
+            </button>
+            <button onclick="switchAdminTab('backgrounds')" id="adtab-btn-backgrounds" class="px-4 py-2 rounded-xl bg-slate-900 text-slate-300 border border-slate-700 hover:border-amber-400/50 flex items-center space-x-2 transition">
+                <i class="fa-solid fa-image text-rose-400"></i>
+                <span>Page Wallpapers Customizer</span>
+            </button>
+            <button onclick="switchAdminTab('live')" id="adtab-btn-live" class="px-4 py-2 rounded-xl bg-slate-900 text-slate-300 border border-slate-700 hover:border-amber-400/50 flex items-center space-x-2 transition">
+                <i class="fa-brands fa-whatsapp text-emerald-400"></i>
+                <span>WhatsApp & Zoom Hub</span>
+            </button>
+            <button onclick="switchAdminTab('calendar')" id="adtab-btn-calendar" class="px-4 py-2 rounded-xl bg-slate-900 text-slate-300 border border-slate-700 hover:border-amber-400/50 flex items-center space-x-2 transition">
+                <i class="fa-solid fa-calendar-plus text-cyan-400"></i>
+                <span>Calendar & Schedule</span>
+            </button>
+            <button onclick="switchAdminTab('notifs')" id="adtab-btn-notifs" class="px-4 py-2 rounded-xl bg-slate-900 text-slate-300 border border-slate-700 hover:border-amber-400/50 flex items-center space-x-2 transition">
+                <i class="fa-solid fa-bullhorn text-amber-400"></i>
+                <span>Notices Broadcast</span>
+            </button>
+            <button onclick="switchAdminTab('files')" id="adtab-btn-files" class="px-4 py-2 rounded-xl bg-slate-900 text-slate-300 border border-slate-700 hover:border-amber-400/50 flex items-center space-x-2 transition">
+                <i class="fa-solid fa-folder-open text-cyan-400"></i>
+                <span>Study Materials</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full space-y-8">
+
+        <!-- TAB 1: STUDENT ACADEMIC EDITOR & CONFIGURABLE WEEKLY TABLE -->
+        <div id="admin-sec-students" class="space-y-8">
+            
+            <!-- Student Selector Header -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 glass-panel p-4 no-print">
+                <div class="flex items-center space-x-3">
+                    <span class="text-xs font-bold font-cinzel text-amber-400 uppercase tracking-wider">Select Student:</span>
+                    <div id="adminStudentTabs" class="flex space-x-2 overflow-x-auto py-1">
+                        <!-- Dynamic Student Switcher Buttons -->
+                    </div>
+                </div>
+                <button onclick="toggleRegisterModal()" class="bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs uppercase tracking-wider shadow-md flex items-center space-x-1.5 transition">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>Register New Student</span>
+                </button>
+            </div>
+
+            <!-- Student Profile Summary Banner -->
+            <section class="glass-panel p-6 sm:p-8 relative overflow-hidden border-rose-500/30">
+                <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+                    <div class="flex items-center space-x-5">
+                        <img id="adminStAvatar" src="https://api.dicebear.com/7.x/avataaars/svg?seed=Alex" alt="Avatar" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl border-2 border-amber-400 shadow-xl bg-slate-950 object-cover">
+                        <div class="space-y-1">
+                            <div class="flex items-center space-x-2">
+                                <span class="px-3 py-0.5 bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-bold rounded-full uppercase tracking-wider" id="adminStGrade">
+                                    06 - Science
+                                </span>
+                                <span class="px-3 py-0.5 bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-mono font-bold rounded-full" id="adminStId">
+                                    ST-84092
+                                </span>
+                            </div>
+                            <h2 class="text-2xl sm:text-3xl font-bold font-cinzel text-slate-100" id="adminStName">Alex Johnson</h2>
+                            <p class="text-xs text-slate-300">
+                                Parent WhatsApp: <span class="font-mono text-emerald-400 font-bold" id="adminStParentWa">+94 77 161 4260</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="openStudentPortalDirect()" class="bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-slate-950 font-bold px-4 py-2.5 rounded-xl text-xs uppercase tracking-wider flex items-center space-x-2 transition shadow-md">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                            <span>Open Student Dashboard</span>
+                        </button>
+                        <button onclick="showAdminQrModal()" class="bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/40 px-4 py-2.5 rounded-xl text-xs font-bold flex items-center space-x-2 transition">
+                            <i class="fa-solid fa-qrcode"></i>
+                            <span>QR Code Pass</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Month Selector Bar -->
+            <div class="glass-panel p-4 space-y-3 no-print">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold font-cinzel text-amber-400 uppercase tracking-wider flex items-center">
+                        <i class="fa-regular fa-calendar-check mr-2"></i>Select Evaluation Month:
+                    </span>
+                    <span class="text-xs text-slate-400 font-mono" id="adminCurrentMonthLabel">January 2026</span>
+                </div>
+                <div id="adminMonthBtnContainer" class="flex space-x-2 overflow-x-auto pb-1">
+                    <!-- Dynamic Month Buttons -->
+                </div>
+            </div>
+
+            <!-- Configurable Weekly Progress Table Controls -->
+            <div class="glass-panel p-6 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-700">
+                    <div>
+                        <h4 class="text-lg font-bold font-cinzel text-slate-100">
+                            <span id="adminTableMonthTitle">January</span> Weekly Table Controls
+                        </h4>
+                        <p class="text-xs text-slate-400">
+                            Configure columns dynamically, enter evaluation statuses and numeric marks, then save.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="openAddColumnModal()" class="bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-cyan-500/40 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Add Column</span>
+                        </button>
+                        <button onclick="openManageColumnsModal()" class="bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/40 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition">
+                            <i class="fa-solid fa-table-columns"></i>
+                            <span>Manage Columns</span>
+                        </button>
+                        <button id="saveWeeklyTableBtn" class="bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs flex items-center space-x-1.5 shadow-md transition">
+                            <i class="fa-solid fa-floppy-disk"></i>
+                            <span>Save Weekly Table</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm text-slate-300" id="adminWeeklyTable">
+                        <thead class="bg-slate-950/90 text-slate-400 uppercase text-[11px] font-bold border-b border-slate-800" id="adminWeeklyTableHead">
+                            <!-- Dynamic Columns -->
+                        </thead>
+                        <tbody id="adminWeeklyTableBody" class="divide-y divide-slate-800">
+                            <!-- Dynamic Rows with Dropdowns & Numeric Inputs -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Term Assessment Marks Slots (Blank by Default) & Visual Analytics Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                
+                <!-- Left: Term Assessment Marks Slots & Chart Controls (Blank by Default) -->
+                <div class="lg:col-span-6 glass-panel p-6 space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-700">
+                        <div>
+                            <h4 class="text-lg font-bold font-cinzel text-amber-300">
+                                <i class="fa-solid fa-award mr-2"></i>Term Assessment Marks Slots & Chart Controls
+                            </h4>
+                            <p class="text-xs text-slate-400">Blank slots by default. Enter scores (0–100) or clear back to blank.</p>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <button onclick="clearAllTermSlots()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-xl text-xs font-semibold transition" title="Clear all marks back to blank">
+                                <i class="fa-solid fa-eraser mr-1"></i>Clear
+                            </button>
+                            <button id="saveTermMarksBtn" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs flex items-center space-x-1.5 shadow-md transition">
+                                <i class="fa-solid fa-floppy-disk"></i>
+                                <span>Save Marks</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="termMarksContainer" class="space-y-3">
+                        <!-- Dynamic Term Slots with Blank by Default -->
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-800 flex items-center space-x-3">
+                        <input type="text" id="newTermSlotName" placeholder="e.g. Model Exam 1, Practical Term 2..." class="flex-grow bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-400">
+                        <button onclick="addNewTermSlot()" class="bg-slate-900 hover:bg-slate-800 text-amber-400 border border-amber-500/40 px-3 py-2 rounded-xl text-xs font-bold flex items-center space-x-1 transition">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Add Term Slot</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right: Term Assessment Bar Chart Preview -->
+                <div class="lg:col-span-6 glass-panel p-6 space-y-4">
+                    <div class="flex justify-between items-center pb-2 border-b border-slate-700">
+                        <div>
+                            <h5 class="text-sm font-bold text-slate-200 font-cinzel">
+                                <i class="fa-solid fa-chart-column text-rose-400 mr-2"></i>Term Assessment Marks Chart
+                            </h5>
+                            <p class="text-[11px] text-slate-400">Live preview of student term score distribution (Blank/0 by default).</p>
+                        </div>
+                        <span class="text-[10px] text-slate-400 font-mono">Blank by Default</span>
+                    </div>
+                    <div class="h-64 relative">
+                        <canvas id="adminTermChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Student Uploaded Files & Deletion Management Section -->
+            <div class="glass-panel p-6 space-y-5 border-amber-500/30">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-slate-700">
+                    <div>
+                        <h4 class="text-lg font-bold font-cinzel text-slate-100">
+                            <i class="fa-solid fa-folder-closed mr-2 text-amber-400"></i>Student Submissions & Files Management
+                        </h4>
+                        <p class="text-xs text-slate-400">View, upload, or delete files submitted by or assigned to <span id="adminStFileStudentName" class="text-amber-300 font-semibold">this student</span>.</p>
+                    </div>
+                    <button onclick="toggleAdminUploadStudentFileModal()" class="bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs uppercase tracking-wider flex items-center space-x-1.5 shadow-md transition">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <span>Upload Student File</span>
+                    </button>
+                </div>
+
+                <div id="adminStudentFilesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Dynamic Student Files -->
+                </div>
+            </div>
+
+        </div>
+
+        <!-- TAB 2: ERP BRANDING & TEACHER PROFILE MANAGER -->
+        <div id="admin-sec-branding" class="hidden space-y-6">
+            <div class="glass-panel p-6 sm:p-8 space-y-6 border-amber-500/30">
+                <div class="pb-3 border-b border-slate-700">
+                    <h3 class="text-xl font-bold font-cinzel text-amber-300"><i class="fa-solid fa-sliders mr-2"></i>ERP Customization & Teacher Details Configuration</h3>
+                    <p class="text-xs text-slate-400">Admin management for Teacher Name, Slogan, Motto, Hotlines, Teacher Photo, and Major Qualifications across all ERP pages.</p>
+                </div>
+
+                <form id="erpBrandingForm" class="space-y-5">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1">Academy / Portal Name:</label>
+                            <input type="text" id="setAcademyName" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-amber-400">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1">Teacher Full Name:</label>
+                            <input type="text" id="setTeacherName" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-amber-400">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1">Teacher Slogan / Tagline:</label>
+                            <input type="text" id="setSlogan" placeholder="e.g. GRADE 6-11 SCIENCE SPECIALIST" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-amber-400">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1">Sub-Motto:</label>
+                            <input type="text" id="setMotto" placeholder="e.g. UNDERSTAND TODAY, SUCCEED TOMORROW" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-amber-400">
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1">Teacher Major Details & Qualifications:</label>
+                            <input type="text" id="setTeacherTitle" placeholder="e.g. B.Sc. (Chemistry Special), Grad.Chem (IChem) | Head Science Specialist" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-amber-400">
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1">Teacher Bio & Background Overview:</label>
+                            <textarea id="setTeacherBio" rows="3" placeholder="Overview of educator teaching experience, qualifications, and curriculum focus..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-amber-400"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1">Hotlines / Contact Numbers:</label>
+                            <input type="text" id="setHotlines" placeholder="071 781 2092 | 077 161 4260" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-amber-400">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1">Teacher WhatsApp Number:</label>
+                            <input type="text" id="setTeacherWa" placeholder="94717812092" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-amber-400">
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1">Teacher Profile Banner / Photo (URL or Upload):</label>
+                            <div class="flex items-center space-x-3">
+                                <input type="file" id="setTeacherPhotoFile" accept="image/*" class="bg-slate-950 border border-slate-700 rounded-xl p-2 text-xs text-slate-300 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-amber-500 file:text-slate-950 file:font-bold file:text-xs">
+                                <input type="text" id="setTeacherPhoto" placeholder="assets/images/teacher_banner.png" class="flex-grow bg-slate-950 border border-slate-700 rounded-xl px-4 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-400">
+                            </div>
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1">Announcement Message:</label>
+                            <textarea id="setAnnouncement" rows="2" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-400"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end pt-4 border-t border-slate-800">
+                        <button type="submit" class="bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-slate-950 font-extrabold px-6 py-3 rounded-xl text-xs uppercase tracking-wider shadow-lg transition flex items-center space-x-2">
+                            <i class="fa-solid fa-floppy-disk"></i>
+                            <span>Save ERP & Teacher Details</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- TAB 3: PAGE WALLPAPERS & BACKGROUND CUSTOMIZER -->
+        <div id="admin-sec-backgrounds" class="hidden space-y-6">
+            <div class="glass-panel p-6 sm:p-8 space-y-6 border-rose-500/30">
+                <div class="pb-3 border-b border-slate-700">
+                    <h3 class="text-xl font-bold font-cinzel text-slate-100"><i class="fa-solid fa-palette mr-2 text-rose-400"></i>Customizable Page Background Wallpapers</h3>
+                    <p class="text-xs text-slate-400">Customize the background picture for each page individually or set a global wallpaper across the entire LMS.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    <!-- Left: Form Controls -->
+                    <div class="lg:col-span-7 space-y-5">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1">Select Page to Customize:</label>
+                            <select id="bgTargetPageSelect" onchange="updateBgCustomizerUI()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-amber-400">
+                                <option value="global">All Pages (Global Default Wallpaper)</option>
+                                <option value="index">Landing & Access Hub (index.html)</option>
+                                <option value="student">Student Academic Portal (student.html)</option>
+                                <option value="admin">Educator Management Hub (admin.html)</option>
+                                <option value="students_directory">Students Directory (students_directory.html)</option>
+                                <option value="teacher_documents">Teacher Document Vault (teacher_documents.html)</option>
+                                <option value="admin_login">Teacher / Admin Login (admin_login.html)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1">Upload New Background Photo:</label>
+                            <input type="file" id="bgCustomFileInput" accept="image/*" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2 text-xs text-slate-300 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-amber-500 file:text-slate-950 file:font-bold file:text-xs">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1">Or Enter Direct Image URL:</label>
+                            <input type="url" id="bgCustomUrlInput" placeholder="https://images.unsplash.com/photo-..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Or Choose from Curated Theme Presets:</label>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                <button type="button" onclick="setPresetBg('assets/images/lms_background.png')" class="p-2 bg-slate-950 border border-slate-800 hover:border-amber-400 rounded-xl text-left text-[11px] text-slate-300 transition">
+                                    <span class="font-bold block text-amber-300">Default Crimson</span>
+                                    <span class="text-[9px] text-slate-500">Atomic Artwork</span>
+                                </button>
+                                <button type="button" onclick="setPresetBg('https://images.unsplash.com/photo-1507668077129-56e32842fceb?q=80&w=1600&auto=format&fit=crop')" class="p-2 bg-slate-950 border border-slate-800 hover:border-amber-400 rounded-xl text-left text-[11px] text-slate-300 transition">
+                                    <span class="font-bold block text-cyan-300">Deep Science Lab</span>
+                                    <span class="text-[9px] text-slate-500">High-Tech Optics</span>
+                                </button>
+                                <button type="button" onclick="setPresetBg('https://images.unsplash.com/photo-1532094349884-543bc11b234d?q=80&w=1600&auto=format&fit=crop')" class="p-2 bg-slate-950 border border-slate-800 hover:border-amber-400 rounded-xl text-left text-[11px] text-slate-300 transition">
+                                    <span class="font-bold block text-emerald-300">Chemistry Flasks</span>
+                                    <span class="text-[9px] text-slate-500">Molecular Glow</span>
+                                </button>
+                                <button type="button" onclick="setPresetBg('https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=1600&auto=format&fit=crop')" class="p-2 bg-slate-950 border border-slate-800 hover:border-amber-400 rounded-xl text-left text-[11px] text-slate-300 transition">
+                                    <span class="font-bold block text-purple-300">Cosmic Galaxy</span>
+                                    <span class="text-[9px] text-slate-500">Space Physics</span>
+                                </button>
+                                <button type="button" onclick="setPresetBg('https://images.unsplash.com/photo-1517842645767-c639042777db?q=80&w=1600&auto=format&fit=crop')" class="p-2 bg-slate-950 border border-slate-800 hover:border-amber-400 rounded-xl text-left text-[11px] text-slate-300 transition">
+                                    <span class="font-bold block text-amber-200">Dark Academic</span>
+                                    <span class="text-[9px] text-slate-500">Study Notebooks</span>
+                                </button>
+                                <button type="button" onclick="setPresetBg('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1600&auto=format&fit=crop')" class="p-2 bg-slate-950 border border-slate-800 hover:border-amber-400 rounded-xl text-left text-[11px] text-slate-300 transition">
+                                    <span class="font-bold block text-rose-300">Fluid Neon Dark</span>
+                                    <span class="text-[9px] text-slate-500">Abstract Curves</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center space-x-3 pt-3 border-t border-slate-800">
+                            <button type="button" onclick="saveCustomBackground()" class="bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-slate-950 font-extrabold px-6 py-2.5 rounded-xl text-xs uppercase tracking-wider shadow-md transition flex items-center space-x-2">
+                                <i class="fa-solid fa-floppy-disk"></i>
+                                <span>Save & Apply Background</span>
+                            </button>
+                            <button type="button" onclick="resetCurrentPageBg()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-4 py-2.5 rounded-xl text-xs font-bold transition">
+                                Reset to Default
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right: Live Preview -->
+                    <div class="lg:col-span-5 space-y-3">
+                        <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider">Live Wallpaper Preview:</label>
+                        <div id="bgLivePreviewBox" class="h-64 rounded-2xl border-2 border-amber-400/40 shadow-2xl overflow-hidden relative p-4 flex flex-col justify-between bg-cover bg-center" style="background-image: url('assets/images/lms_background.png');">
+                            <div class="bg-slate-950/80 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-700 w-max text-xs text-amber-300 font-bold" id="bgPreviewLabel">
+                                Target: All Pages (Global)
+                            </div>
+                            <div class="bg-slate-950/85 backdrop-blur-md p-3 rounded-xl border border-slate-700 text-xs text-slate-300">
+                                <p class="font-bold text-white font-cinzel">SCIENCE with SHESHADI</p>
+                                <p class="text-[10px] text-slate-400">Sample glassmorphism overlay test</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: WHATSAPP & ZOOM LIVE CLASS HUB -->
+        <div id="admin-sec-live" class="hidden space-y-6">
+            <div class="glass-panel p-6 sm:p-8 space-y-6 border-emerald-500/30">
+                <div class="pb-3 border-b border-slate-700">
+                    <h3 class="text-xl font-bold font-cinzel text-emerald-400"><i class="fa-brands fa-whatsapp mr-2"></i>Live Class Broadcast Hub (WhatsApp & Zoom)</h3>
+                    <p class="text-xs text-slate-400">Trigger live class status, customize broadcast notices, and update Zoom meeting credentials.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- WhatsApp Controls -->
+                    <div class="space-y-4 bg-slate-950/60 p-5 rounded-2xl border border-slate-800">
+                        <h4 class="text-sm font-bold font-cinzel text-emerald-300"><i class="fa-brands fa-whatsapp mr-2"></i>WhatsApp Broadcast & Q&A Settings</h4>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 mb-1">Target Class / Grade:</label>
+                            <select id="waGradeSelect" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100">
+                                <option value="06 - Science">Grade 06</option>
+                                <option value="07 - Science">Grade 07</option>
+                                <option value="08 - Science">Grade 08</option>
+                                <option value="09 - Science">Grade 09</option>
+                                <option value="10 - Science">Grade 10</option>
+                                <option value="11 - Science">Grade 11</option>
+                                <option value="All Grades">All Grades</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 mb-1">Broadcast Banner Headline:</label>
+                            <input type="text" id="waTitleInput" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 mb-1">Official WhatsApp Group Link:</label>
+                            <input type="url" id="waGroupUrlInput" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100">
+                        </div>
+                        <div class="flex items-center space-x-3 pt-2">
+                            <button onclick="saveWhatsAppControls(true)" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 rounded-xl text-xs transition">
+                                <i class="fa-solid fa-tower-broadcast mr-1"></i>Set LIVE
+                            </button>
+                            <button onclick="saveWhatsAppControls(false)" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-2 rounded-xl text-xs transition">
+                                Set Offline
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Zoom Controls -->
+                    <div class="space-y-4 bg-slate-950/60 p-5 rounded-2xl border border-slate-800">
+                        <h4 class="text-sm font-bold font-cinzel text-blue-300"><i class="fa-solid fa-video mr-2"></i>Zoom Classroom Settings</h4>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 mb-1">Zoom Meeting Join URL:</label>
+                            <input type="url" id="zoomUrlInput" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-400 mb-1">Meeting ID:</label>
+                                <input type="text" id="zoomMeetingIdInput" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-400 mb-1">Passcode:</label>
+                                <input type="text" id="zoomPasscodeInput" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 mb-1">Class Schedule Description:</label>
+                            <input type="text" id="zoomScheduleInput" placeholder="Saturday 8:00 AM - 10:30 AM" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100">
+                        </div>
+                        <div class="pt-2">
+                            <button onclick="saveZoomControls()" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-2 rounded-xl text-xs transition">
+                                <i class="fa-solid fa-floppy-disk mr-1"></i>Save Zoom Settings
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 5: ACADEMIC CALENDAR -->
+        <div id="admin-sec-calendar" class="hidden space-y-6">
+            <div class="glass-panel p-6 sm:p-8 space-y-6 border-cyan-500/30">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-slate-700">
+                    <div>
+                        <h3 class="text-xl font-bold font-cinzel text-cyan-300"><i class="fa-solid fa-calendar-days mr-2"></i>Academic Calendar & Live Schedule Manager</h3>
+                        <p class="text-xs text-slate-400">Add exams, revision masterclasses, lab practicals, or holidays to the calendar.</p>
+                    </div>
+                    <button onclick="toggleAddEventModal()" class="bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs uppercase tracking-wider flex items-center space-x-1.5 transition">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Add Calendar Event</span>
+                    </button>
+                </div>
+
+                <div id="adminCalendarEventsList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Dynamic Events -->
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 6: NOTICES BROADCAST -->
+        <div id="admin-sec-notifs" class="hidden space-y-6">
+            <div class="glass-panel p-6 sm:p-8 space-y-6 border-amber-500/30">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-slate-700">
+                    <div>
+                        <h3 class="text-xl font-bold font-cinzel text-amber-300"><i class="fa-solid fa-bullhorn mr-2"></i>Grade-Wise Broadcast Announcements</h3>
+                        <p class="text-xs text-slate-400">Post announcements to specific grades (6–11) or broadcast to all classes.</p>
+                    </div>
+                    <button onclick="toggleAddNotifModal()" class="bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs uppercase tracking-wider flex items-center space-x-1.5 transition">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Post New Notice</span>
+                    </button>
+                </div>
+
+                <div id="adminNotifsList" class="space-y-4">
+                    <!-- Dynamic Notifications -->
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 7: SHARED STUDY FILES -->
+        <div id="admin-sec-files" class="hidden space-y-6">
+            <div class="glass-panel p-6 sm:p-8 space-y-6 border-cyan-500/30">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-slate-700">
+                    <div>
+                        <h3 class="text-xl font-bold font-cinzel text-cyan-300"><i class="fa-solid fa-folder-open mr-2"></i>Shared Study Files & Guidebooks</h3>
+                        <p class="text-xs text-slate-400">Upload theory guidebooks and revision papers accessible by enrolled students.</p>
+                    </div>
+                    <button onclick="toggleAddSharedFileModal()" class="bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs uppercase tracking-wider flex items-center space-x-1.5 transition">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <span>Upload Study Material</span>
+                    </button>
+                </div>
+
+                <div id="adminSharedFilesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Dynamic Shared Files -->
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- MODAL: ADD NEW COLUMN TO WEEKLY TABLE -->
+    <div id="addColumnModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-slate-900 border border-cyan-500/50 rounded-3xl p-6 sm:p-8 max-w-md w-full space-y-5 shadow-2xl">
+            <div class="flex justify-between items-center pb-2 border-b border-slate-800">
+                <h3 class="text-lg font-bold font-cinzel text-cyan-300"><i class="fa-solid fa-plus mr-2"></i>Add Column to Weekly Table</h3>
+                <button onclick="closeAddColumnModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <form id="addColumnForm" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Column Header Name:</label>
+                    <input type="text" id="newColLabelInput" required placeholder="e.g. Homework Assignment, Lab Practical 2, Quiz Marks" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-slate-100 focus:outline-none focus:border-cyan-400">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Column Data Type:</label>
+                    <select id="newColTypeSelect" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-slate-100 focus:outline-none focus:border-cyan-400">
+                        <option value="dropdown">Status Dropdown (Completed, 0.5 Done, Pending, Incomplete, Not Attended)</option>
+                        <option value="number">Numeric Score (0–100 Marks)</option>
+                        <option value="text">Text Remarks / Notes</option>
+                    </select>
+                </div>
+
+                <div class="flex justify-end space-x-2 pt-3 border-t border-slate-800">
+                    <button type="button" onclick="closeAddColumnModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold transition">Cancel</button>
+                    <button type="submit" class="px-5 py-2 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-slate-950 font-bold rounded-xl text-xs uppercase tracking-wider transition">Add Column</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: MANAGE COLUMNS -->
+    <div id="manageColumnsModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-slate-900 border border-amber-500/50 rounded-3xl p-6 sm:p-8 max-w-lg w-full space-y-5 shadow-2xl">
+            <div class="flex justify-between items-center pb-2 border-b border-slate-800">
+                <h3 class="text-lg font-bold font-cinzel text-amber-300"><i class="fa-solid fa-table-columns mr-2"></i>Configure Weekly Table Columns</h3>
+                <button onclick="closeManageColumnsModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p class="text-xs text-slate-400">Add or remove columns for the Weekly Progress Table. Changes reflect across all student scorecards.</p>
+
+            <div id="columnsListContainer" class="space-y-2 max-h-64 overflow-y-auto pr-1">
+                <!-- Column list items -->
+            </div>
+
+            <div class="flex justify-between items-center pt-3 border-t border-slate-800">
+                <button onclick="resetColumnsToDefault()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3.5 py-2 rounded-xl text-xs font-bold transition">Reset to Default</button>
+                <button onclick="closeManageColumnsModal()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-5 py-2 rounded-xl text-xs transition">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: REGISTER NEW STUDENT -->
+    <div id="registerModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4 overflow-y-auto">
+        <div class="bg-slate-900 border border-amber-500/50 rounded-3xl p-6 sm:p-8 max-w-lg w-full space-y-5 shadow-2xl my-8">
+            <div class="flex justify-between items-center pb-2 border-b border-slate-800">
+                <h3 class="text-lg font-bold font-cinzel text-amber-300"><i class="fa-solid fa-user-plus mr-2"></i>Register New Student Account</h3>
+                <button onclick="toggleRegisterModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <form id="registerStudentForm" class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Full Student Name:</label>
+                        <input type="text" id="regName" required placeholder="e.g. Kasun Silva" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-400">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Student ID:</label>
+                        <input type="text" id="regId" required placeholder="e.g. ST-84099" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-400 font-mono">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Grade / Class:</label>
+                        <select id="regGrade" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100">
+                            <option value="06 - Science">06 - Science</option>
+                            <option value="07 - Science">07 - Science</option>
+                            <option value="08 - Science">08 - Science</option>
+                            <option value="09 - Science">09 - Science</option>
+                            <option value="10 - Science">10 - Science</option>
+                            <option value="11 - Science">11 - Science</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Account Password:</label>
+                        <input type="text" id="regPass" value="student123" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-400 font-mono">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Parent WhatsApp Number:</label>
+                    <input type="text" id="regParentWa" placeholder="+94 77 161 4260" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-400">
+                </div>
+
+                <div class="flex justify-end space-x-2 pt-3 border-t border-slate-800">
+                    <button type="button" onclick="toggleRegisterModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold transition">Cancel</button>
+                    <button type="submit" class="px-5 py-2 bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-slate-950 font-bold rounded-xl text-xs uppercase tracking-wider transition">Register Student</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: UPLOAD STUDENT FILE -->
+    <div id="adminUploadStudentFileModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-slate-900 border border-amber-500/50 rounded-3xl p-6 max-w-md w-full space-y-4 shadow-2xl">
+            <div class="flex justify-between items-center pb-2 border-b border-slate-800">
+                <h3 class="text-base font-bold font-cinzel text-amber-300"><i class="fa-solid fa-cloud-arrow-up mr-2"></i>Upload File for Student</h3>
+                <button onclick="toggleAdminUploadStudentFileModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <form id="adminStudentFileUploadForm" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Document Title:</label>
+                    <input type="text" id="adminStFileTitle" required placeholder="e.g. Term 1 Graded Exam Paper" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-400">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Category:</label>
+                    <select id="adminStFileCategory" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100">
+                        <option value="Evaluation">Evaluation Report</option>
+                        <option value="Assignment">Assignment Submission</option>
+                        <option value="Lab Practical">Lab Practical Sheet</option>
+                        <option value="Correction Note">Correction Note</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Select File:</label>
+                    <input type="file" id="adminStFileInput" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2 text-xs text-slate-300 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-amber-500 file:text-slate-950 file:font-bold file:text-xs">
+                </div>
+
+                <div class="flex justify-end space-x-2 pt-2 border-t border-slate-800">
+                    <button type="button" onclick="toggleAdminUploadStudentFileModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold transition">Cancel</button>
+                    <button type="submit" class="px-5 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs transition">Upload & Attach</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD EVENT -->
+    <div id="addEventModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-slate-900 border border-cyan-500/50 rounded-3xl p-6 max-w-md w-full space-y-4 shadow-2xl">
+            <div class="flex justify-between items-center pb-2 border-b border-slate-800">
+                <h3 class="text-base font-bold font-cinzel text-cyan-300"><i class="fa-solid fa-calendar-plus mr-2"></i>Schedule Calendar Event</h3>
+                <button onclick="toggleAddEventModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="addEventForm" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Event Title:</label>
+                    <input type="text" id="evtTitle" required placeholder="e.g. Term 2 Chemistry Practical Exam" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Date:</label>
+                        <input type="date" id="evtDate" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Category:</label>
+                        <select id="evtCategory" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100">
+                            <option value="Exam">Exam / Test</option>
+                            <option value="Class">Live Class</option>
+                            <option value="Assignment">Assignment Deadline</option>
+                            <option value="Holiday">Academy Holiday</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Time:</label>
+                    <input type="text" id="evtTime" placeholder="e.g. 08:30 AM - 10:30 AM" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Target Grade:</label>
+                    <input type="text" id="evtGrade" placeholder="e.g. 06 - Science or All Classes" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100">
+                </div>
+                <div class="flex justify-end space-x-2 pt-2 border-t border-slate-800">
+                    <button type="button" onclick="toggleAddEventModal()" class="px-4 py-2 bg-slate-800 text-slate-300 rounded-xl text-xs font-bold">Cancel</button>
+                    <button type="submit" class="px-5 py-2 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold rounded-xl text-xs">Save Event</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD NOTICE -->
+    <div id="addNotifModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-slate-900 border border-amber-500/50 rounded-3xl p-6 max-w-md w-full space-y-4 shadow-2xl">
+            <div class="flex justify-between items-center pb-2 border-b border-slate-800">
+                <h3 class="text-base font-bold font-cinzel text-amber-300"><i class="fa-solid fa-bullhorn mr-2"></i>Post Grade Notice</h3>
+                <button onclick="toggleAddNotifModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="addNotifForm" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Notice Title:</label>
+                    <input type="text" id="notifTitle" required placeholder="e.g. Practical Lab Exam Guidelines" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Target Grade:</label>
+                        <select id="notifGrade" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100">
+                            <option value="All Grades">All Grades</option>
+                            <option value="06 - Science">Grade 06</option>
+                            <option value="07 - Science">Grade 07</option>
+                            <option value="08 - Science">Grade 08</option>
+                            <option value="09 - Science">Grade 09</option>
+                            <option value="10 - Science">Grade 10</option>
+                            <option value="11 - Science">Grade 11</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Priority Badge:</label>
+                        <select id="notifPriority" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100">
+                            <option value="Exam Alert">Exam Alert</option>
+                            <option value="Live Class">Live Class</option>
+                            <option value="Homework">Homework</option>
+                            <option value="General">General Notice</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Notice Message:</label>
+                    <textarea id="notifMessage" rows="3" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100"></textarea>
+                </div>
+                <div class="flex justify-end space-x-2 pt-2 border-t border-slate-800">
+                    <button type="button" onclick="toggleAddNotifModal()" class="px-4 py-2 bg-slate-800 text-slate-300 rounded-xl text-xs font-bold">Cancel</button>
+                    <button type="submit" class="px-5 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs">Broadcast Notice</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD SHARED FILE -->
+    <div id="addSharedFileModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-slate-900 border border-cyan-500/50 rounded-3xl p-6 max-w-md w-full space-y-4 shadow-2xl">
+            <div class="flex justify-between items-center pb-2 border-b border-slate-800">
+                <h3 class="text-base font-bold font-cinzel text-cyan-300"><i class="fa-solid fa-cloud-arrow-up mr-2"></i>Upload Study Guidebook</h3>
+                <button onclick="toggleAddSharedFileModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="addSharedFileForm" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Material Title:</label>
+                    <input type="text" id="sfTitle" required placeholder="e.g. Grade 06 Unit 4 Study Guidebook" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Target Grade:</label>
+                        <select id="sfGrade" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100">
+                            <option value="06 - Science">Grade 06</option>
+                            <option value="07 - Science">Grade 07</option>
+                            <option value="08 - Science">Grade 08</option>
+                            <option value="09 - Science">Grade 09</option>
+                            <option value="10 - Science">Grade 10</option>
+                            <option value="11 - Science">Grade 11</option>
+                            <option value="All Grades">All Grades</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Category:</label>
+                        <select id="sfCategory" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100">
+                            <option value="Master Guide">Master Guide</option>
+                            <option value="Past Papers">Past Papers</option>
+                            <option value="Worksheet">Worksheet</option>
+                            <option value="Practical Log">Practical Log</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">File URL or Upload:</label>
+                    <input type="text" id="sfUrl" placeholder="https://..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100">
+                </div>
+                <div class="flex justify-end space-x-2 pt-2 border-t border-slate-800">
+                    <button type="button" onclick="toggleAddSharedFileModal()" class="px-4 py-2 bg-slate-800 text-slate-300 rounded-xl text-xs font-bold">Cancel</button>
+                    <button type="submit" class="px-5 py-2 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold rounded-xl text-xs">Publish Material</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: QR PASS -->
+    <div id="adminQrModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-slate-900 border border-amber-500/50 rounded-3xl p-6 max-w-sm w-full text-center space-y-4 shadow-2xl">
+            <div class="flex justify-between items-center pb-2 border-b border-slate-800">
+                <h3 class="text-base font-bold font-cinzel text-amber-300" id="adminQrStudentName">Student Pass</h3>
+                <button onclick="closeAdminQrModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-4 bg-white rounded-2xl flex justify-center items-center mx-auto w-48 h-48">
+                <div id="adminQrCanvas"></div>
+            </div>
+            <p class="text-xs text-slate-400 font-mono" id="adminQrStudentId">ST-XXXXX</p>
+            <button onclick="closeAdminQrModal()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-2 rounded-xl text-xs transition">Close</button>
+        </div>
+    </div>
+
+    <!-- Floating Background Customizer Quick Action -->
+    <div class="fixed bottom-4 right-4 z-40 no-print">
+        <button onclick="toggleQuickBgModal()" title="Customize Page Background" class="bg-slate-900/90 hover:bg-slate-800 text-amber-400 border border-amber-500/40 px-3.5 py-2.5 rounded-full text-xs font-bold shadow-2xl flex items-center space-x-2 backdrop-blur-md transition">
+            <i class="fa-solid fa-palette text-sm"></i>
+            <span class="hidden sm:inline">Edit Background</span>
+        </button>
+    </div>
+
+    <!-- Quick Background Modal -->
+    <div id="quickBgModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-slate-900 border border-amber-500/50 rounded-3xl p-6 max-w-md w-full space-y-4 shadow-2xl">
+            <div class="flex justify-between items-center pb-2 border-b border-slate-800">
+                <h3 class="text-base font-bold font-cinzel text-amber-300"><i class="fa-solid fa-image mr-2"></i>Edit Page Background</h3>
+                <button onclick="toggleQuickBgModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p class="text-xs text-slate-400">Teacher / Admin control to customize background photo for this page or globally.</p>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Upload Photo / Image:</label>
+                    <input type="file" id="quickBgFile" accept="image/*" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2 text-xs text-slate-300 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-amber-500 file:text-slate-950 file:font-bold file:text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Or Image URL:</label>
+                    <input type="url" id="quickBgUrl" placeholder="https://example.com/photo.jpg" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-400">
+                </div>
+                <div class="flex items-center space-x-2 pt-2">
+                    <button onclick="applyQuickBg(false)" class="flex-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-2 rounded-xl text-xs transition">Apply This Page</button>
+                    <button onclick="applyQuickBg(true)" class="flex-1 bg-rose-600 hover:bg-rose-500 text-white font-bold py-2 rounded-xl text-xs transition">Apply Globally</button>
+                </div>
+                <button onclick="resetQuickBg()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs py-1.5 rounded-xl border border-slate-700 transition">Reset to Default</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 border-t border-slate-800 py-6 text-center text-xs text-slate-500 no-print">
+        <p>&copy; 2026 Sathsarani Science Academy. LMS Educator ERP Administration Hub.</p>
+    </footer>
+
+    <!-- Core Scripts -->
+    <script src="assets/js/lms-core.js"></script>
+    <script>
+        const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+        let allStudents = [];
+        let curIndex = 0;
+        let selectedMonth = "January";
+        let termChart = null;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (window.LMSCore) {
+                window.LMSCore.applyThemeAndBranding('admin');
+                allStudents = await window.LMSCore.getStudents();
+
+                renderTabs();
+                selectAdminStudent(0);
+                renderMonthButtons();
+                loadBrandingForm();
+                loadLiveControlsForm();
+                renderEventsList();
+                renderNotifsList();
+                renderSharedFilesList();
+                updateBgCustomizerUI();
+            }
+
+            // Save Weekly Table Changes
+            document.getElementById('saveWeeklyTableBtn').addEventListener('click', async () => {
+                const st = allStudents[curIndex];
+                const columns = window.LMSCore.getWeeklyColumns();
+                const tbody = document.getElementById('adminWeeklyTableBody');
+                const rows = tbody.querySelectorAll('tr');
+
+                const newWeeklyData = [];
+                rows.forEach((tr, wIdx) => {
+                    const rowObj = { week: `${wIdx + 1} week` };
+                    columns.forEach(col => {
+                        if (col.key === 'week') return;
+                        const inputEl = tr.querySelector(`[data-col-key="${col.key}"]`);
+                        if (inputEl) {
+                            if (col.type === 'number') {
+                                const raw = inputEl.value.trim();
+                                rowObj[col.key] = raw !== '' && !isNaN(raw) ? Number(raw) : null;
+                            } else {
+                                rowObj[col.key] = inputEl.value;
+                            }
+                        }
+                    });
+                    newWeeklyData.push(rowObj);
+                });
+
+                allStudents = await window.LMSCore.saveStudentWeeklyTable(st.student_info.student_id, selectedMonth, newWeeklyData);
+                selectAdminStudent(curIndex);
+                alert(`Weekly table successfully saved for ${st.student_info.name} (${selectedMonth})!`);
+            });
+
+            // Save Term Marks
+            document.getElementById('saveTermMarksBtn').addEventListener('click', async () => {
+                const st = allStudents[curIndex];
+                const slots = document.querySelectorAll('.term-slot-row');
+                const updatedTerms = [];
+
+                slots.forEach(slot => {
+                    const tName = slot.querySelector('.term-name-input').value.trim() || "Term Exam";
+                    const tScoreInput = slot.querySelector('.term-score-input').value.trim();
+                    const tScore = tScoreInput !== "" && !isNaN(tScoreInput) ? Number(tScoreInput) : null;
+                    updatedTerms.push({ term: tName, score: tScore });
+                });
+
+                allStudents = await window.LMSCore.saveStudentTermMarks(st.student_info.student_id, updatedTerms);
+                selectAdminStudent(curIndex);
+                alert(`Term Assessment Marks successfully saved for ${st.student_info.name}!`);
+            });
+
+            // ERP Branding Form Submit
+            document.getElementById('erpBrandingForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const photoFile = document.getElementById('setTeacherPhotoFile');
+                const photoUrl = document.getElementById('setTeacherPhoto').value.trim();
+
+                const saveSettingsObj = (finalPhoto) => {
+                    const updated = {
+                        academyName: document.getElementById('setAcademyName').value.trim(),
+                        teacherName: document.getElementById('setTeacherName').value.trim(),
+                        slogan: document.getElementById('setSlogan').value.trim(),
+                        tagline: document.getElementById('setSlogan').value.trim(),
+                        motto: document.getElementById('setMotto').value.trim(),
+                        teacherTitle: document.getElementById('setTeacherTitle').value.trim(),
+                        teacherBio: document.getElementById('setTeacherBio').value.trim(),
+                        hotlines: document.getElementById('setHotlines').value.trim(),
+                        teacherWhatsapp: document.getElementById('setTeacherWa').value.trim(),
+                        teacherPhoto: finalPhoto || "assets/images/teacher_banner.png",
+                        announcement: document.getElementById('setAnnouncement').value.trim()
+                    };
+                    window.LMSCore.saveSettings(updated);
+                    alert("ERP Branding and Teacher details successfully saved!");
+                };
+
+                if (photoFile.files && photoFile.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = function(evt) {
+                        saveSettingsObj(evt.target.result);
+                    };
+                    reader.readAsDataURL(photoFile.files[0]);
+                } else {
+                    saveSettingsObj(photoUrl);
+                }
+            });
+
+            // Register Student Form
+            document.getElementById('registerStudentForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const name = document.getElementById('regName').value.trim();
+                const student_id = document.getElementById('regId').value.trim();
+                const grade_class = document.getElementById('regGrade').value;
+                const password = document.getElementById('regPass').value.trim();
+                const parent_whatsapp = document.getElementById('regParentWa').value.trim();
+
+                const res = await window.LMSCore.registerStudent({
+                    name, student_id, grade_class, password, parent_whatsapp
+                });
+                allStudents = res.students;
+                toggleRegisterModal();
+                renderTabs();
+                selectAdminStudent(allStudents.length - 1);
+                alert(`Student "${name}" registered successfully with blank assessments by default!`);
+            });
+
+            // Add Column Form Submit
+            document.getElementById('addColumnForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const label = document.getElementById('newColLabelInput').value.trim();
+                const type = document.getElementById('newColTypeSelect').value;
+
+                if (!label) return;
+                window.LMSCore.addWeeklyColumn(label, type);
+                document.getElementById('addColumnForm').reset();
+                closeAddColumnModal();
+                renderAdminWeeklyTable();
+                alert(`Column "${label}" added to Weekly Table!`);
+            });
+
+            // Admin Student File Upload Form
+            document.getElementById('adminStudentFileUploadForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const st = allStudents[curIndex];
+                if (!st) return;
+
+                const title = document.getElementById('adminStFileTitle').value.trim();
+                const category = document.getElementById('adminStFileCategory').value;
+                const fileInput = document.getElementById('adminStFileInput');
+
+                let fileSize = "2.5 MB";
+                let fileUrl = "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf";
+
+                if (fileInput.files && fileInput.files[0]) {
+                    const file = fileInput.files[0];
+                    fileSize = (file.size / (1024 * 1024)).toFixed(1) + " MB";
+                    const reader = new FileReader();
+                    reader.onload = function(evt) {
+                        window.LMSCore.addStudentFile(st.student_info.student_id, {
+                            title,
+                            category,
+                            fileSize,
+                            fileUrl: evt.target.result,
+                            uploadedBy: "Teacher"
+                        });
+                        document.getElementById('adminStudentFileUploadForm').reset();
+                        toggleAdminUploadStudentFileModal();
+                        renderAdminStudentFiles();
+                        alert(`File "${title}" uploaded for ${st.student_info.name}!`);
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    window.LMSCore.addStudentFile(st.student_info.student_id, {
+                        title,
+                        category,
+                        fileSize,
+                        fileUrl,
+                        uploadedBy: "Teacher"
+                    });
+                    document.getElementById('adminStudentFileUploadForm').reset();
+                    toggleAdminUploadStudentFileModal();
+                    renderAdminStudentFiles();
+                    alert(`File "${title}" uploaded for ${st.student_info.name}!`);
+                }
+            });
+
+            // Calendar Event Form
+            document.getElementById('addEventForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const title = document.getElementById('evtTitle').value.trim();
+                const date = document.getElementById('evtDate').value;
+                const category = document.getElementById('evtCategory').value;
+                const time = document.getElementById('evtTime').value.trim();
+                const grade = document.getElementById('evtGrade').value.trim();
+
+                window.LMSCore.addCalendarEvent({ title, date, category, time, grade });
+                document.getElementById('addEventForm').reset();
+                toggleAddEventModal();
+                renderEventsList();
+                alert(`Calendar event "${title}" scheduled!`);
+            });
+
+            // Notice Form
+            document.getElementById('addNotifForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const title = document.getElementById('notifTitle').value.trim();
+                const grade = document.getElementById('notifGrade').value;
+                const priority = document.getElementById('notifPriority').value;
+                const message = document.getElementById('notifMessage').value.trim();
+
+                window.LMSCore.addNotification({ title, grade, priority, message });
+                document.getElementById('addNotifForm').reset();
+                toggleAddNotifModal();
+                renderNotifsList();
+                alert(`Notice "${title}" broadcasted!`);
+            });
+
+            // Shared File Form
+            document.getElementById('addSharedFileForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const title = document.getElementById('sfTitle').value.trim();
+                const grade = document.getElementById('sfGrade').value;
+                const category = document.getElementById('sfCategory').value;
+                const fileUrl = document.getElementById('sfUrl').value.trim() || "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf";
+
+                window.LMSCore.addFile({ title, grade, category, fileUrl, fileSize: "12.0 MB" });
+                document.getElementById('addSharedFileForm').reset();
+                toggleAddSharedFileModal();
+                renderSharedFilesList();
+                alert(`Study Material "${title}" published!`);
+            });
+        });
+
+        function logoutAdmin() {
+            sessionStorage.removeItem('admin_authenticated');
+            window.location.href = 'admin_login.html';
+        }
+
+        function switchAdminTab(tabKey) {
+            ['students', 'branding', 'backgrounds', 'live', 'calendar', 'notifs', 'files'].forEach(k => {
+                const sec = document.getElementById(`admin-sec-${k}`);
+                const btn = document.getElementById(`adtab-btn-${k}`);
+                if (k === tabKey) {
+                    sec.classList.remove('hidden');
+                    btn.classList.add('active', 'bg-amber-500', 'text-slate-950', 'border-amber-400');
+                    btn.classList.remove('bg-slate-900', 'text-slate-300', 'border-slate-700');
+                } else {
+                    sec.classList.add('hidden');
+                    btn.classList.remove('active', 'bg-amber-500', 'text-slate-950', 'border-amber-400');
+                    btn.classList.add('bg-slate-900', 'text-slate-300', 'border-slate-700');
+                }
+            });
+        }
+
+        function renderTabs() {
+            const container = document.getElementById('adminStudentTabs');
+            container.innerHTML = '';
+            allStudents.forEach((st, idx) => {
+                const btn = document.createElement('button');
+                btn.className = `admin-tab-btn px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition border ${
+                    idx === curIndex ? 'bg-amber-500 text-slate-950 border-amber-400 font-bold' : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-amber-400/50'
+                }`;
+                btn.textContent = st.student_info.name.split(' ')[0] + ` (${st.student_info.student_id})`;
+                btn.onclick = () => selectAdminStudent(idx);
+                container.appendChild(btn);
+            });
+        }
+
+        function selectAdminStudent(idx) {
+            if (!allStudents[idx]) return;
+            curIndex = idx;
+            const st = allStudents[idx];
+
+            renderTabs();
+
+            document.getElementById('adminStName').textContent = st.student_info.name;
+            document.getElementById('adminStId').textContent = st.student_info.student_id;
+            document.getElementById('adminStGrade').textContent = st.student_info.grade_class || '06 - Science';
+            document.getElementById('adminStParentWa').textContent = st.student_info.parent_whatsapp || '+94 77 161 4260';
+            document.getElementById('adminStAvatar').src = st.student_info.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${st.student_info.student_id}`;
+            document.getElementById('adminStFileStudentName').textContent = st.student_info.name;
+
+            renderAdminWeeklyTable();
+            renderTermMarksList(st);
+            renderAdminStudentFiles();
+        }
+
+        function renderMonthButtons() {
+            const container = document.getElementById('adminMonthBtnContainer');
+            container.innerHTML = '';
+            MONTHS.forEach(m => {
+                const btn = document.createElement('button');
+                btn.className = `admin-m-btn px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition border ${
+                    m === selectedMonth ? 'bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 border-amber-400 font-extrabold shadow-md' : 'bg-slate-900/80 text-slate-300 border-slate-800 hover:border-amber-400/40'
+                }`;
+                btn.textContent = m;
+                btn.onclick = () => {
+                    selectedMonth = m;
+                    document.getElementById('adminCurrentMonthLabel').textContent = `${m} 2026`;
+                    document.getElementById('adminTableMonthTitle').textContent = m;
+                    renderMonthButtons();
+                    renderAdminWeeklyTable();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        // Dynamically Render Weekly Table Controls based on Configured Columns
+        function renderAdminWeeklyTable() {
+            const st = allStudents[curIndex];
+            if (!st) return;
+
+            const columns = window.LMSCore.getWeeklyColumns();
+            const thead = document.getElementById('adminWeeklyTableHead');
+            const tbody = document.getElementById('adminWeeklyTableBody');
+
+            // Render Header with Remove Column Icons
+            let headHtml = '<tr>';
+            columns.forEach(col => {
+                if (col.removable) {
+                    headHtml += `
+                        <th class="py-3 px-3">
+                            <div class="flex items-center justify-between space-x-1">
+                                <span>${col.label}</span>
+                                <button onclick="confirmRemoveColumn('${col.key}', '${col.label}')" class="text-red-400 hover:text-red-300 p-1 text-[10px]" title="Remove Column">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </th>
+                    `;
+                } else {
+                    headHtml += `<th class="py-3 px-3">${col.label}</th>`;
+                }
+            });
+            headHtml += '</tr>';
+            thead.innerHTML = headHtml;
+
+            // Render Table Rows
+            tbody.innerHTML = '';
+            let mData = (st.monthly_progress && st.monthly_progress[selectedMonth]) ? st.monthly_progress[selectedMonth] : [];
+            mData = mData.filter(r => r && String(r.week).toLowerCase() !== 'weeks');
+            while (mData.length < 4) {
+                mData.push({ week: `${mData.length + 1} week` });
+            }
+
+            mData.forEach((row, wIdx) => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-900/50 transition";
+
+                let rowHtml = '';
+                columns.forEach(col => {
+                    const val = row[col.key];
+
+                    if (col.key === 'week') {
+                        rowHtml += `<td class="py-3 px-3 font-bold text-amber-400 font-cinzel">${val || `${wIdx + 1} week`}</td>`;
+                    } else if (col.type === 'number') {
+                        const scoreVal = (val !== null && val !== undefined && !isNaN(val)) ? val : '';
+                        rowHtml += `
+                            <td class="py-3 px-3">
+                                <input type="number" min="0" max="100" data-col-key="${col.key}" placeholder="Marks" value="${scoreVal}" class="w-20 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-emerald-400 font-mono font-bold focus:outline-none focus:border-amber-400">
+                            </td>
+                        `;
+                    } else if (col.type === 'dropdown') {
+                        const currentStatus = val || "(Still not attended)";
+                        rowHtml += `
+                            <td class="py-3 px-3">
+                                <select data-col-key="${col.key}" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-400">
+                                    ${window.LMSCore.STATUS_OPTIONS.map(opt => `<option value="${opt}" ${opt === currentStatus ? 'selected' : ''}>${opt}</option>`).join('')}
+                                </select>
+                            </td>
+                        `;
+                    } else {
+                        // text remarks
+                        rowHtml += `
+                            <td class="py-3 px-3">
+                                <input type="text" data-col-key="${col.key}" placeholder="Notes" value="${val || ''}" class="w-32 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-400">
+                            </td>
+                        `;
+                    }
+                });
+
+                tr.innerHTML = rowHtml;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function confirmRemoveColumn(colKey, colLabel) {
+            if (confirm(`Are you sure you want to remove the column "${colLabel}" from the Weekly Table?`)) {
+                window.LMSCore.removeWeeklyColumn(colKey);
+                renderAdminWeeklyTable();
+                alert(`Column "${colLabel}" removed.`);
+            }
+        }
+
+        function openAddColumnModal() {
+            document.getElementById('addColumnModal').classList.remove('hidden');
+        }
+
+        function closeAddColumnModal() {
+            document.getElementById('addColumnModal').classList.add('hidden');
+        }
+
+        function openManageColumnsModal() {
+            const container = document.getElementById('columnsListContainer');
+            container.innerHTML = '';
+            const cols = window.LMSCore.getWeeklyColumns();
+
+            cols.forEach(c => {
+                const item = document.createElement('div');
+                item.className = "flex items-center justify-between p-3 bg-slate-950 rounded-xl border border-slate-800 text-xs";
+                item.innerHTML = `
+                    <div class="flex items-center space-x-2">
+                        <span class="font-bold text-slate-200">${c.label}</span>
+                        <span class="text-[10px] text-slate-500 font-mono uppercase bg-slate-900 px-2 py-0.5 rounded">Type: ${c.type}</span>
+                    </div>
+                    <div>
+                        ${c.removable ? `
+                            <button onclick="deleteColumnAndRefresh('${c.key}', '${c.label}')" class="bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/40 px-2.5 py-1 rounded-lg text-xs font-bold transition">
+                                <i class="fa-solid fa-trash-can mr-1"></i>Delete
+                            </button>
+                        ` : '<span class="text-[10px] text-slate-500 font-mono">Protected</span>'}
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+
+            document.getElementById('manageColumnsModal').classList.remove('hidden');
+        }
+
+        function closeManageColumnsModal() {
+            document.getElementById('manageColumnsModal').classList.add('hidden');
+        }
+
+        function deleteColumnAndRefresh(colKey, colLabel) {
+            if (confirm(`Delete column "${colLabel}"?`)) {
+                window.LMSCore.removeWeeklyColumn(colKey);
+                openManageColumnsModal();
+                renderAdminWeeklyTable();
+            }
+        }
+
+        function resetColumnsToDefault() {
+            if (confirm("Reset weekly table columns to system defaults?")) {
+                window.LMSCore.resetWeeklyColumns();
+                openManageColumnsModal();
+                renderAdminWeeklyTable();
+                alert("Columns reset to default.");
+            }
+        }
+
+        // --- BLANK DEFAULT TERM TEST MARKS SLOTS ---
+        function renderTermMarksList(st) {
+            const container = document.getElementById('termMarksContainer');
+            container.innerHTML = '';
+
+            let assessments = st.assessments || [
+                { term: "Term 1 Exam", score: null },
+                { term: "Term 2 Exam", score: null },
+                { term: "Final Exam", score: null }
+            ];
+
+            assessments.forEach((a, idx) => {
+                const isBlank = (a.score === null || a.score === undefined || a.score === "");
+                const row = document.createElement('div');
+                row.className = "term-slot-row flex items-center space-x-3 p-3 bg-slate-950 rounded-xl border border-slate-800";
+                row.innerHTML = `
+                    <div class="w-8 h-8 rounded-lg bg-rose-500/20 text-rose-300 flex items-center justify-center font-bold text-xs font-mono">
+                        ${idx + 1}
+                    </div>
+                    <input type="text" value="${a.term}" class="term-name-input flex-grow bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-100 font-cinzel font-bold">
+                    <input type="number" min="0" max="100" value="${!isBlank ? a.score : ''}" placeholder="Blank (Unrecorded)" class="term-score-input w-36 bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-emerald-400 font-mono font-bold focus:outline-none focus:border-amber-400">
+                    <button onclick="removeTermSlot(${idx})" class="text-red-400 hover:text-red-300 p-1.5 rounded" title="Remove slot">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                `;
+                container.appendChild(row);
+            });
+
+            updateAdminTermChart(assessments);
+        }
+
+        function clearAllTermSlots() {
+            if (confirm("Reset all Term Assessment scores to blank for this student?")) {
+                document.querySelectorAll('.term-score-input').forEach(input => {
+                    input.value = "";
+                });
+            }
+        }
+
+        function addNewTermSlot() {
+            const nameInput = document.getElementById('newTermSlotName');
+            const termName = nameInput.value.trim() || `Term ${document.querySelectorAll('.term-slot-row').length + 1} Assessment`;
+            
+            const st = allStudents[curIndex];
+            if (!st.assessments) st.assessments = [];
+            st.assessments.push({ term: termName, score: null });
+
+            renderTermMarksList(st);
+            nameInput.value = '';
+        }
+
+        function removeTermSlot(idx) {
+            const st = allStudents[curIndex];
+            if (st.assessments && st.assessments[idx]) {
+                st.assessments.splice(idx, 1);
+                renderTermMarksList(st);
+            }
+        }
+
+        function updateAdminTermChart(assessments) {
+            const labels = (assessments || []).map(a => a.term);
+            const scores = (assessments || []).map(a => (a.score !== null && a.score !== undefined) ? a.score : 0);
+
+            if (termChart) termChart.destroy();
+            termChart = new Chart(document.getElementById('adminTermChart').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Marks (%)',
+                        data: scores,
+                        backgroundColor: ['rgba(225, 29, 72, 0.65)', 'rgba(245, 158, 11, 0.65)', 'rgba(6, 182, 212, 0.65)', 'rgba(16, 185, 129, 0.65)'],
+                        borderColor: ['#e11d48', '#f59e0b', '#06b6d4', '#10b981'],
+                        borderWidth: 1.5,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(ctx) {
+                                    const raw = (assessments && assessments[ctx.dataIndex]) ? assessments[ctx.dataIndex].score : null;
+                                    return raw !== null ? `Score: ${raw}%` : 'Blank (Unrecorded)';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255, 255, 255, 0.05)' } },
+                        y: { min: 0, max: 100, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255, 255, 255, 0.05)' } }
+                    }
+                }
+            });
+        }
+
+        // --- STUDENT FILES MANAGEMENT (WITH DELETE FEATURE) ---
+        function renderAdminStudentFiles() {
+            const container = document.getElementById('adminStudentFilesGrid');
+            container.innerHTML = '';
+
+            const st = allStudents[curIndex];
+            if (!st) return;
+
+            const files = window.LMSCore.getStudentFiles(st.student_info.student_id);
+
+            if (files.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full glass-panel p-8 text-center space-y-2">
+                        <i class="fa-solid fa-folder-open text-3xl text-slate-500"></i>
+                        <p class="text-xs text-slate-400">No submissions uploaded for this student yet.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            files.forEach(f => {
+                const card = document.createElement('div');
+                card.className = "p-4 bg-slate-950 rounded-2xl border border-slate-800 space-y-3 flex flex-col justify-between hover:border-amber-400/40 transition";
+                card.innerHTML = `
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between items-start">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 font-mono">${f.category || 'Submission'}</span>
+                            <span class="text-[10px] text-slate-400 font-mono">${f.fileSize || '2.0 MB'}</span>
+                        </div>
+                        <h5 class="text-xs font-bold text-slate-100 font-cinzel">${f.title}</h5>
+                        <p class="text-[10px] text-slate-400">Date: ${f.uploadDate || '2026-08-15'} • By: ${f.uploadedBy || 'Student'}</p>
+                    </div>
+
+                    <div class="flex items-center space-x-2 pt-2 border-t border-slate-800">
+                        <a href="${f.fileUrl || '#'}" target="_blank" download class="flex-grow bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/30 py-1.5 rounded-lg text-xs font-bold flex items-center justify-center space-x-1 transition">
+                            <i class="fa-solid fa-download text-[10px]"></i>
+                            <span>Download</span>
+                        </a>
+                        <button onclick="confirmAdminDeleteStudentFile('${f.id}', '${f.title}')" class="bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/40 p-1.5 rounded-lg text-xs transition" title="Delete File">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function confirmAdminDeleteStudentFile(fileId, fileTitle) {
+            const st = allStudents[curIndex];
+            if (confirm(`Delete file "${fileTitle}" for student ${st.student_info.name}?`)) {
+                window.LMSCore.deleteStudentFile(st.student_info.student_id, fileId);
+                renderAdminStudentFiles();
+                alert(`File "${fileTitle}" deleted.`);
+            }
+        }
+
+        function toggleAdminUploadStudentFileModal() {
+            document.getElementById('adminUploadStudentFileModal').classList.toggle('hidden');
+        }
+
+        // --- ERP BRANDING FORM LOAD ---
+        function loadBrandingForm() {
+            const s = window.LMSCore.getSettings();
+            document.getElementById('setAcademyName').value = s.academyName || '';
+            document.getElementById('setTeacherName').value = s.teacherName || '';
+            document.getElementById('setSlogan').value = s.slogan || s.tagline || '';
+            document.getElementById('setMotto').value = s.motto || '';
+            document.getElementById('setTeacherTitle').value = s.teacherTitle || '';
+            document.getElementById('setTeacherBio').value = s.teacherBio || '';
+            document.getElementById('setHotlines').value = s.hotlines || '';
+            document.getElementById('setTeacherWa').value = s.teacherWhatsapp || '';
+            document.getElementById('setTeacherPhoto').value = s.teacherPhoto || '';
+            document.getElementById('setAnnouncement').value = s.announcement || '';
+        }
+
+        // --- BACKGROUND WALLPAPER MANAGER ---
+        function updateBgCustomizerUI() {
+            const pageKey = document.getElementById('bgTargetPageSelect').value;
+            const currentBg = window.LMSCore.getBackgroundForPage(pageKey);
+            document.getElementById('bgCustomUrlInput').value = currentBg.startsWith('data:') ? '(Base64 Image Loaded)' : currentBg;
+            document.getElementById('bgLivePreviewBox').style.backgroundImage = `url('${currentBg}')`;
+            document.getElementById('bgPreviewLabel').textContent = `Target: ${document.getElementById('bgTargetPageSelect').selectedOptions[0].text}`;
+        }
+
+        function setPresetBg(url) {
+            document.getElementById('bgCustomUrlInput').value = url;
+            document.getElementById('bgLivePreviewBox').style.backgroundImage = `url('${url}')`;
+        }
+
+        function saveCustomBackground() {
+            const pageKey = document.getElementById('bgTargetPageSelect').value;
+            const fileInput = document.getElementById('bgCustomFileInput');
+            const urlInput = document.getElementById('bgCustomUrlInput');
+
+            if (fileInput.files && fileInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    window.LMSCore.savePageBackground(pageKey, e.target.result);
+                    updateBgCustomizerUI();
+                    alert(`Background photo saved for ${pageKey === 'global' ? 'all pages globally' : pageKey}!`);
+                };
+                reader.readAsDataURL(fileInput.files[0]);
+            } else if (urlInput.value.trim() !== '' && !urlInput.value.includes('(Base64 Image')) {
+                window.LMSCore.savePageBackground(pageKey, urlInput.value.trim());
+                updateBgCustomizerUI();
+                alert(`Background photo saved for ${pageKey === 'global' ? 'all pages globally' : pageKey}!`);
+            } else {
+                alert('Please upload an image file or enter an image URL.');
+            }
+        }
+
+        function resetCurrentPageBg() {
+            const pageKey = document.getElementById('bgTargetPageSelect').value;
+            window.LMSCore.savePageBackground(pageKey, '');
+            updateBgCustomizerUI();
+            alert(`Background reset to default for ${pageKey}.`);
+        }
+
+        // --- LIVE CONTROLS FORM LOAD & SAVE ---
+        function loadLiveControlsForm() {
+            const wa = window.LMSCore.getWhatsappSession();
+            const zm = window.LMSCore.getZoomSession();
+
+            document.getElementById('waTitleInput').value = wa.title || '';
+            document.getElementById('waGroupUrlInput').value = wa.whatsappGroupUrl || '';
+            document.getElementById('waGradeSelect').value = wa.grade || '06 - Science';
+
+            document.getElementById('zoomUrlInput').value = zm.meetingUrl || '';
+            document.getElementById('zoomMeetingIdInput').value = zm.meetingId || '';
+            document.getElementById('zoomPasscodeInput').value = zm.passcode || '';
+            document.getElementById('zoomScheduleInput').value = zm.startTime || '';
+        }
+
+        function saveWhatsAppControls(isLive) {
+            const title = document.getElementById('waTitleInput').value.trim();
+            const whatsappGroupUrl = document.getElementById('waGroupUrlInput').value.trim();
+            const grade = document.getElementById('waGradeSelect').value;
+
+            window.LMSCore.saveWhatsappSession({ title, whatsappGroupUrl, grade, isLive, statusText: isLive ? "LIVE ON WHATSAPP" : "Offline" });
+            alert(`WhatsApp status updated to ${isLive ? 'LIVE' : 'Offline'}!`);
+        }
+
+        function saveZoomControls() {
+            const meetingUrl = document.getElementById('zoomUrlInput').value.trim();
+            const meetingId = document.getElementById('zoomMeetingIdInput').value.trim();
+            const passcode = document.getElementById('zoomPasscodeInput').value.trim();
+            const startTime = document.getElementById('zoomScheduleInput').value.trim();
+
+            window.LMSCore.saveZoomSession({ meetingUrl, meetingId, passcode, startTime, isLive: true });
+            alert("Zoom settings saved successfully!");
+        }
+
+        // --- EVENTS LIST ---
+        function renderEventsList() {
+            const container = document.getElementById('adminCalendarEventsList');
+            container.innerHTML = '';
+            const events = window.LMSCore.getCalendarEvents();
+
+            events.forEach(e => {
+                const card = document.createElement('div');
+                card.className = "p-4 bg-slate-950 rounded-2xl border border-slate-800 space-y-2 flex flex-col justify-between";
+                card.innerHTML = `
+                    <div class="space-y-1">
+                        <div class="flex justify-between items-start">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/20 text-cyan-300 font-mono">${e.category}</span>
+                            <span class="text-[10px] text-slate-400 font-mono">${e.date}</span>
+                        </div>
+                        <h4 class="text-xs font-bold font-cinzel text-slate-100">${e.title}</h4>
+                        <p class="text-[11px] text-slate-400">${e.time} • ${e.grade}</p>
+                    </div>
+                    <button onclick="deleteEvent('${e.id}')" class="text-red-400 hover:text-red-300 text-xs font-semibold self-end pt-2">
+                        <i class="fa-solid fa-trash-can mr-1"></i>Delete
+                    </button>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function deleteEvent(id) {
+            window.LMSCore.deleteCalendarEvent(id);
+            renderEventsList();
+        }
+
+        function toggleAddEventModal() {
+            document.getElementById('addEventModal').classList.toggle('hidden');
+        }
+
+        // --- NOTICES LIST ---
+        function renderNotifsList() {
+            const container = document.getElementById('adminNotifsList');
+            container.innerHTML = '';
+            const notifs = window.LMSCore.getNotifications();
+
+            notifs.forEach(n => {
+                const card = document.createElement('div');
+                card.className = "p-4 bg-slate-950 rounded-2xl border border-slate-800 space-y-2";
+                card.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 font-mono">${n.grade} • ${n.priority}</span>
+                        <button onclick="deleteNotif('${n.id}')" class="text-red-400 hover:text-red-300 text-xs font-semibold">
+                            <i class="fa-solid fa-trash-can mr-1"></i>Delete
+                        </button>
+                    </div>
+                    <h4 class="text-sm font-bold font-cinzel text-slate-100">${n.title}</h4>
+                    <p class="text-xs text-slate-300">${n.message}</p>
+                    <span class="text-[10px] text-slate-500 font-mono">${n.date} at ${n.time}</span>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function deleteNotif(id) {
+            window.LMSCore.deleteNotification(id);
+            renderNotifsList();
+        }
+
+        function toggleAddNotifModal() {
+            document.getElementById('addNotifModal').classList.toggle('hidden');
+        }
+
+        // --- SHARED FILES LIST ---
+        function renderSharedFilesList() {
+            const container = document.getElementById('adminSharedFilesGrid');
+            container.innerHTML = '';
+            const files = window.LMSCore.getFiles();
+
+            files.forEach(f => {
+                const card = document.createElement('div');
+                card.className = "p-4 bg-slate-950 rounded-2xl border border-slate-800 space-y-3 flex flex-col justify-between";
+                card.innerHTML = `
+                    <div class="space-y-1">
+                        <div class="flex justify-between items-start">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/20 text-cyan-300 font-mono">${f.category}</span>
+                            <span class="text-[10px] text-slate-400 font-mono">${f.fileSize || '10 MB'}</span>
+                        </div>
+                        <h4 class="text-xs font-bold font-cinzel text-slate-100">${f.title}</h4>
+                        <p class="text-[10px] text-slate-400">${f.grade}</p>
+                    </div>
+                    <div class="flex justify-between items-center pt-2 border-t border-slate-800">
+                        <a href="${f.fileUrl}" target="_blank" download class="text-xs text-amber-400 font-bold hover:underline"><i class="fa-solid fa-download mr-1"></i>View</a>
+                        <button onclick="deleteSharedFile('${f.id}')" class="text-red-400 hover:text-red-300 text-xs font-semibold"><i class="fa-solid fa-trash-can mr-1"></i>Delete</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function deleteSharedFile(id) {
+            window.LMSCore.deleteFile(id);
+            renderSharedFilesList();
+        }
+
+        function toggleAddSharedFileModal() {
+            document.getElementById('addSharedFileModal').classList.toggle('hidden');
+        }
+
+        // --- MODALS & QUICK ACTIONS ---
+        function openStudentPortalDirect() {
+            const st = allStudents[curIndex];
+            if (st) {
+                window.open(`student.html?id=${st.student_info.student_id}`, '_blank');
+            }
+        }
+
+        function showAdminQrModal() {
+            const st = allStudents[curIndex];
+            if (!st) return;
+            const portalUrl = window.LMSCore ? window.LMSCore.getStudentDirectUrl(st.student_info.student_id) : `student.html?id=${st.student_info.student_id}`;
+
+            document.getElementById('adminQrStudentName').textContent = st.student_info.name;
+            document.getElementById('adminQrStudentId').textContent = st.student_info.student_id;
+
+            const qrContainer = document.getElementById('adminQrCanvas');
+            qrContainer.innerHTML = '';
+            new QRCode(qrContainer, {
+                text: portalUrl,
+                width: 160,
+                height: 160,
+                colorDark: "#000000",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+
+            document.getElementById('adminQrModal').classList.remove('hidden');
+        }
+
+        function closeAdminQrModal() {
+            document.getElementById('adminQrModal').classList.add('hidden');
+        }
+
+        function toggleRegisterModal() {
+            document.getElementById('registerModal').classList.toggle('hidden');
+        }
+
+        function toggleQuickBgModal() {
+            document.getElementById('quickBgModal').classList.toggle('hidden');
+        }
+
+        function applyQuickBg(isGlobal) {
+            const fileInput = document.getElementById('quickBgFile');
+            const urlInput = document.getElementById('quickBgUrl');
+            const targetKey = isGlobal ? 'global' : 'admin';
+
+            if (fileInput.files && fileInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    window.LMSCore.savePageBackground(targetKey, e.target.result);
+                    window.LMSCore.applyBackground('admin');
+                    toggleQuickBgModal();
+                    alert(`Background photo saved ${isGlobal ? 'globally for all pages' : 'for this page'}!`);
+                };
+                reader.readAsDataURL(fileInput.files[0]);
+            } else if (urlInput.value.trim() !== '') {
+                window.LMSCore.savePageBackground(targetKey, urlInput.value.trim());
+                window.LMSCore.applyBackground('admin');
+                toggleQuickBgModal();
+                alert(`Background photo saved ${isGlobal ? 'globally for all pages' : 'for this page'}!`);
+            } else {
+                alert('Please upload an image file or enter an image URL.');
+            }
+        }
+
+        function resetQuickBg() {
+            window.LMSCore.savePageBackground('admin', '');
+            window.LMSCore.applyBackground('admin');
+            toggleQuickBgModal();
+            alert('Background reset to default.');
+        }
+    </script>
+</body>
+</html>
