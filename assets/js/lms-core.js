@@ -1,18 +1,18 @@
 /**
  * LMS Core Management Engine - Science with Sheshadi LMS
- * Comprehensive Client-Side Backend & State Manager
+ * Comprehensive Client-Side Backend, Auth & State Manager
  * 
- * Features:
- * 1. LMS Customization, Branding & Educator Profile (Teacher Name, Slogan, Hotlines, Teacher Photo, Custom Background Wallpaper for Every Page)
- * 2. Teacher Grade-Wise Confidential Document Storage Vault (Protected - Teacher Access Only)
- * 3. Student Registration & Directory (Protected - Admin/Teacher Access Only)
- * 4. Configurable Weekly Table Controls (Dynamic Add / Remove Columns)
- * 5. Student File Management & Deletion Engine (Delete Student Files & Submissions)
- * 6. Blank Default Term Assessment Marks Slots & Chart Controls
- * 7. Background Customizer Engine for Every Page (Global & Per-Page Wallpapers)
- * 8. Academic Calendar & Events (Google Calendar / Microsoft Teams Grid View)
- * 9. WhatsApp & Zoom Live Classroom Hub (Class-Wise Broadcast & Direct WhatsApp Links)
- * 10. Grade-Wise Notifications Center (Grade 6 to 11)
+ * Capabilities:
+ * 1. Strict Student & Teacher Authentication
+ * 2. ERP Theme & Visual Styling Customizer (Presets & Custom Color Pickers)
+ * 3. Google Calendar & Microsoft Teams Calendar Engine (Month, Week, Agenda Views)
+ * 4. Customizable Background Wallpaper for Every Page
+ * 5. Configurable Weekly Table Controls (Dynamic Add / Remove Columns)
+ * 6. Teacher Grade-Wise Document Vault (Teacher Only)
+ * 7. Student File Management & Deletion Engine
+ * 8. Blank Default Term Assessment Marks Slots & Chart Controls
+ * 9. ERP Customization & Educator Profile Manager
+ * 10. WhatsApp & Zoom Live Class Hub
  */
 
 (function () {
@@ -40,6 +40,86 @@
             "Live Practical Sessions on Classroom"
         ],
         gradingScale: { A: 75, B: 65, C: 50, S: 35 }
+    };
+
+    const THEME_PRESETS = {
+        'crimson-amber': {
+            id: 'crimson-amber',
+            name: 'Crimson & Amber (Default)',
+            bgDark: '#0c0710',
+            panelBg: 'rgba(24, 14, 30, 0.82)',
+            borderColor: 'rgba(225, 29, 72, 0.30)',
+            primaryAccent: '#f59e0b',
+            glowAccent: '#e11d48',
+            secondaryAccent: '#06b6d4',
+            gradientTint: 'radial-gradient(circle at 50% 0%, rgba(225, 29, 72, 0.20) 0%, transparent 60%), radial-gradient(circle at 90% 80%, rgba(245, 158, 11, 0.15) 0%, transparent 50%)'
+        },
+        'deep-cyan-teal': {
+            id: 'deep-cyan-teal',
+            name: 'Deep Cyan & Teal (Science Lab)',
+            bgDark: '#06131a',
+            panelBg: 'rgba(10, 28, 38, 0.85)',
+            borderColor: 'rgba(6, 182, 212, 0.35)',
+            primaryAccent: '#06b6d4',
+            glowAccent: '#10b981',
+            secondaryAccent: '#38bdf8',
+            gradientTint: 'radial-gradient(circle at 50% 0%, rgba(6, 182, 212, 0.22) 0%, transparent 60%), radial-gradient(circle at 90% 80%, rgba(16, 185, 129, 0.15) 0%, transparent 50%)'
+        },
+        'emerald-bio': {
+            id: 'emerald-bio',
+            name: 'Emerald Bio-Chemistry',
+            bgDark: '#05140d',
+            panelBg: 'rgba(8, 30, 20, 0.85)',
+            borderColor: 'rgba(16, 185, 129, 0.35)',
+            primaryAccent: '#10b981',
+            glowAccent: '#34d399',
+            secondaryAccent: '#f59e0b',
+            gradientTint: 'radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.22) 0%, transparent 60%), radial-gradient(circle at 90% 80%, rgba(245, 158, 11, 0.15) 0%, transparent 50%)'
+        },
+        'royal-amethyst': {
+            id: 'royal-amethyst',
+            name: 'Royal Amethyst & Violet (Quantum Physics)',
+            bgDark: '#0e071a',
+            panelBg: 'rgba(25, 12, 42, 0.85)',
+            borderColor: 'rgba(168, 85, 247, 0.35)',
+            primaryAccent: '#c084fc',
+            glowAccent: '#ec4899',
+            secondaryAccent: '#38bdf8',
+            gradientTint: 'radial-gradient(circle at 50% 0%, rgba(168, 85, 247, 0.22) 0%, transparent 60%), radial-gradient(circle at 90% 80%, rgba(236, 72, 153, 0.15) 0%, transparent 50%)'
+        },
+        'solar-gold': {
+            id: 'solar-gold',
+            name: 'Solar Gold & Obsidian',
+            bgDark: '#120d03',
+            panelBg: 'rgba(30, 22, 10, 0.85)',
+            borderColor: 'rgba(245, 158, 11, 0.35)',
+            primaryAccent: '#fbbf24',
+            glowAccent: '#f59e0b',
+            secondaryAccent: '#fb7185',
+            gradientTint: 'radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.22) 0%, transparent 60%), radial-gradient(circle at 90% 80%, rgba(251, 191, 36, 0.15) 0%, transparent 50%)'
+        },
+        'cyber-neon': {
+            id: 'cyber-neon',
+            name: 'Cyber Neon Matrix',
+            bgDark: '#030712',
+            panelBg: 'rgba(15, 23, 42, 0.88)',
+            borderColor: 'rgba(56, 189, 248, 0.40)',
+            primaryAccent: '#38bdf8',
+            glowAccent: '#f43f5e',
+            secondaryAccent: '#4ade80',
+            gradientTint: 'radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.22) 0%, transparent 60%), radial-gradient(circle at 90% 80%, rgba(244, 63, 94, 0.15) 0%, transparent 50%)'
+        },
+        'monochrome-slate': {
+            id: 'monochrome-slate',
+            name: 'Monochrome Slate Minimalist',
+            bgDark: '#0f172a',
+            panelBg: 'rgba(30, 41, 59, 0.85)',
+            borderColor: 'rgba(148, 163, 184, 0.30)',
+            primaryAccent: '#f8fafc',
+            glowAccent: '#94a3b8',
+            secondaryAccent: '#cbd5e1',
+            gradientTint: 'radial-gradient(circle at 50% 0%, rgba(148, 163, 184, 0.15) 0%, transparent 60%), radial-gradient(circle at 90% 80%, rgba(203, 213, 225, 0.10) 0%, transparent 50%)'
+        }
     };
 
     const DEFAULT_PAGE_BACKGROUNDS = {
@@ -210,42 +290,77 @@
             id: "EVT-201",
             title: "Term 2 Mid Evaluation Exam",
             date: "2026-08-20",
+            startTime: "08:30",
+            endTime: "10:30",
             time: "08:30 AM - 10:30 AM",
             category: "Exam",
             grade: "06 - Science",
-            description: "Covering Units 1 to 4 in Master Guidebook 01."
+            color: "#e11d48",
+            meetingLink: "https://teams.microsoft.com/l/meetup-join/ScienceAcademyExam2026",
+            meetingPlatform: "Microsoft Teams",
+            description: "Official evaluation covering Units 1 to 4 in Master Guidebook 01."
         },
         {
             id: "EVT-202",
             title: "Live Science Master Class & Practical",
             date: "2026-08-15",
+            startTime: "08:00",
+            endTime: "10:30",
             time: "08:00 AM - 10:30 AM",
             category: "Class",
             grade: "All Classes",
-            description: "Interactive discussion on past paper question techniques."
+            color: "#10b981",
+            meetingLink: "https://teams.microsoft.com/l/meetup-join/ScienceWithSheshadiLive",
+            meetingPlatform: "Microsoft Teams",
+            description: "Interactive discussion on past paper question techniques and lab demonstrations."
         },
         {
             id: "EVT-203",
             title: "Lab Practical Logbook Submission",
             date: "2026-08-25",
+            startTime: "17:00",
+            endTime: "18:00",
             time: "05:00 PM Deadline",
             category: "Assignment",
             grade: "07 - Science",
-            description: "Submit recorded chemistry and biology experiment sheets."
+            color: "#f59e0b",
+            meetingLink: "",
+            meetingPlatform: "Google Classroom",
+            description: "Submit recorded chemistry and biology experiment log sheets online."
         },
         {
             id: "EVT-204",
             title: "National Holiday - Poya Day Break",
             date: "2026-08-28",
+            startTime: "00:00",
+            endTime: "23:59",
             time: "All Day",
             category: "Holiday",
             grade: "All Classes",
-            description: "Academy offices and online classes closed for Poya."
+            color: "#8b5cf6",
+            meetingLink: "",
+            meetingPlatform: "None",
+            description: "Academy offices and online classes closed for public holiday."
+        },
+        {
+            id: "EVT-205",
+            title: "Grade 10 & 11 Chemistry Mastery Seminar",
+            date: "2026-08-18",
+            startTime: "15:30",
+            endTime: "17:30",
+            time: "03:30 PM - 05:30 PM",
+            category: "Class",
+            grade: "11 - Science",
+            color: "#06b6d4",
+            meetingLink: "https://teams.microsoft.com/l/meetup-join/Grade11ChemistrySpecial",
+            meetingPlatform: "Microsoft Teams",
+            description: "Stoichiometry calculations and atomic structure intensive problem solving."
         }
     ];
 
     window.LMSCore = {
         STATUS_OPTIONS: ["Completed", "Incomplete", "0.5 Done", "Pending", "(Still not attended)"],
+        THEME_PRESETS: THEME_PRESETS,
 
         // --- 1. Customization & Branding Settings ---
         getSettings() {
@@ -260,7 +375,45 @@
             return updated;
         },
 
-        // --- 2. Customizable Page Backgrounds (Per-Page & Global) ---
+        // --- 2. ERP Theme & Visual Styling Engine ---
+        getTheme() {
+            const stored = localStorage.getItem('lms_theme');
+            if (stored) {
+                const parsed = JSON.parse(stored);
+                if (typeof parsed === 'string' && THEME_PRESETS[parsed]) {
+                    return THEME_PRESETS[parsed];
+                }
+                return { ...THEME_PRESETS['crimson-amber'], ...parsed };
+            }
+            return THEME_PRESETS['crimson-amber'];
+        },
+        saveTheme(themeObjOrKey) {
+            let toSave = themeObjOrKey;
+            if (typeof themeObjOrKey === 'string' && THEME_PRESETS[themeObjOrKey]) {
+                toSave = THEME_PRESETS[themeObjOrKey];
+            }
+            localStorage.setItem('lms_theme', JSON.stringify(toSave));
+            this.applyTheme();
+            return toSave;
+        },
+        applyTheme() {
+            const theme = this.getTheme();
+            const root = document.documentElement;
+
+            root.style.setProperty('--bg-dark', theme.bgDark || '#0c0710');
+            root.style.setProperty('--panel-bg', theme.panelBg || 'rgba(24, 14, 30, 0.82)');
+            root.style.setProperty('--border-color', theme.borderColor || 'rgba(225, 29, 72, 0.30)');
+            root.style.setProperty('--gold-accent', theme.primaryAccent || '#f59e0b');
+            root.style.setProperty('--amber-glow', theme.primaryAccent || '#f59e0b');
+            root.style.setProperty('--crimson-glow', theme.glowAccent || '#e11d48');
+            root.style.setProperty('--cyan-accent', theme.secondaryAccent || '#06b6d4');
+
+            document.querySelectorAll('.theme-badge-current').forEach(el => {
+                el.textContent = theme.name || 'Custom Theme';
+            });
+        },
+
+        // --- 3. Customizable Page Backgrounds (Per-Page & Global) ---
         getPageBackgrounds() {
             const stored = localStorage.getItem('lms_page_backgrounds');
             return stored ? { ...DEFAULT_PAGE_BACKGROUNDS, ...JSON.parse(stored) } : DEFAULT_PAGE_BACKGROUNDS;
@@ -290,17 +443,19 @@
         },
         applyBackground(pageKey) {
             const bgUrl = this.getBackgroundForPage(pageKey);
+            const theme = this.getTheme();
+            const tint = theme.gradientTint || 'radial-gradient(circle at 50% 0%, rgba(225, 29, 72, 0.20) 0%, transparent 60%), radial-gradient(circle at 90% 80%, rgba(245, 158, 11, 0.15) 0%, transparent 50%)';
+
             if (bgUrl) {
                 document.body.style.backgroundImage = `
                     linear-gradient(to bottom, rgba(12, 7, 16, 0.88), rgba(15, 8, 20, 0.94)),
-                    radial-gradient(circle at 50% 0%, rgba(225, 29, 72, 0.20) 0%, transparent 60%),
-                    radial-gradient(circle at 90% 80%, rgba(245, 158, 11, 0.15) 0%, transparent 50%),
+                    ${tint},
                     url('${bgUrl}')
                 `;
             }
         },
 
-        // --- 3. Configurable Weekly Table Column Engine ---
+        // --- 4. Configurable Weekly Table Column Engine ---
         getWeeklyColumns() {
             const stored = localStorage.getItem('lms_weekly_columns');
             return stored ? JSON.parse(stored) : DEFAULT_WEEKLY_COLUMNS;
@@ -316,7 +471,7 @@
                 id: 'col_' + Date.now(),
                 key: cleanKey,
                 label: label.trim(),
-                type: type || 'dropdown', // 'dropdown', 'number', 'text'
+                type: type || 'dropdown',
                 removable: true
             };
             cols.push(newCol);
@@ -334,7 +489,7 @@
             return DEFAULT_WEEKLY_COLUMNS;
         },
 
-        // --- 4. Teacher Confidential Document Storage Vault ---
+        // --- 5. Teacher Confidential Document Storage Vault ---
         getTeacherDocs() {
             const stored = localStorage.getItem('teacher_vault_documents');
             return stored ? JSON.parse(stored) : DEFAULT_TEACHER_DOCS;
@@ -363,12 +518,11 @@
             return docs.filter(d => (d.grade || '').toLowerCase().includes(cleanGrade));
         },
 
-        // --- 5. Student Files & Deletion Engine ---
+        // --- 6. Student Files & Deletion Engine ---
         getStudentFiles(studentId) {
             const stored = localStorage.getItem(`student_files_${studentId}`);
             if (stored) return JSON.parse(stored);
             
-            // Initial default sample files for demo students
             const defaultStudentFiles = [
                 {
                     id: "SF-101",
@@ -411,7 +565,7 @@
             return files;
         },
 
-        // --- 6. Shared Study Files & Guidebooks ---
+        // --- 7. Shared Study Files & Guidebooks ---
         getFiles() {
             const stored = localStorage.getItem('lms_files');
             return stored ? JSON.parse(stored) : DEFAULT_FILES;
@@ -435,7 +589,7 @@
             return files;
         },
 
-        // --- 7. WhatsApp & Zoom Live Engines ---
+        // --- 8. WhatsApp & Zoom Live Engines ---
         getWhatsappSession() {
             const stored = localStorage.getItem('lms_whatsapp_session');
             return stored ? JSON.parse(stored) : DEFAULT_WHATSAPP;
@@ -480,7 +634,7 @@
             });
         },
 
-        // --- 8. Grade-Wise Notifications Center ---
+        // --- 9. Grade-Wise Notifications Center ---
         getNotifications() {
             const stored = localStorage.getItem('lms_notifications');
             return stored ? JSON.parse(stored) : DEFAULT_NOTIFICATIONS;
@@ -514,14 +668,19 @@
             });
         },
 
-        // --- 9. Academic Calendar Events ---
+        // --- 10. Google / Teams Academic Calendar Engine ---
         getCalendarEvents() {
             const stored = localStorage.getItem('lms_calendar_events');
             return stored ? JSON.parse(stored) : DEFAULT_CALENDAR;
         },
         addCalendarEvent(eventObj) {
             const events = this.getCalendarEvents();
-            const newEvent = { id: "EVT-" + Date.now(), ...eventObj };
+            const newEvent = {
+                id: "EVT-" + Date.now(),
+                color: eventObj.color || (eventObj.category === 'Exam' ? '#e11d48' : eventObj.category === 'Class' ? '#10b981' : eventObj.category === 'Assignment' ? '#f59e0b' : '#06b6d4'),
+                meetingPlatform: eventObj.meetingPlatform || 'Microsoft Teams',
+                ...eventObj
+            };
             events.push(newEvent);
             events.sort((a, b) => new Date(a.date) - new Date(b.date));
             localStorage.setItem('lms_calendar_events', JSON.stringify(events));
@@ -534,7 +693,7 @@
             return events;
         },
 
-        // --- 10. Student Accounts & Persistence ---
+        // --- 11. Student Accounts & Strict Access Control ---
         async getStudents() {
             const stored = localStorage.getItem('lms_students');
             if (stored) {
@@ -554,7 +713,7 @@
             localStorage.setItem('lms_students', JSON.stringify(studentsArray));
         },
 
-        // Calculate Monthly Average for Unit Tests: Default to 0 if no tests completed
+        // Calculate Monthly Average for Unit Tests
         calculateMonthlyUnitTestAverage(weeks) {
             if (!weeks || !Array.isArray(weeks) || weeks.length === 0) return 0;
             let sum = 0;
@@ -618,11 +777,13 @@
             return { students, newRecord };
         },
 
-        // Student Authentication (Username/ID & Password)
+        // Student Authentication (Strict Username/ID & Password)
         async authenticateStudent(userOrId, pass) {
             const students = await this.getStudents();
             const cleanUser = (userOrId || '').trim().toLowerCase();
             const cleanPass = (pass || '').trim();
+
+            if (!cleanUser || !cleanPass) return null;
 
             const match = students.find(s => {
                 const info = s.student_info || {};
@@ -718,6 +879,8 @@
 
         // Dynamic ERP Customizer for Every Page
         applyThemeAndBranding(pageKey) {
+            this.applyTheme();
+
             const settings = this.getSettings();
             document.querySelectorAll('.branding-academy-name').forEach(el => { el.textContent = settings.academyName; });
             document.querySelectorAll('.branding-tagline').forEach(el => { el.textContent = settings.tagline; });
@@ -729,14 +892,12 @@
             document.querySelectorAll('.branding-hotlines').forEach(el => { el.textContent = settings.hotlines; });
             document.querySelectorAll('.branding-motto').forEach(el => { el.textContent = settings.motto; });
 
-            // Apply custom teacher photo across all pages
             if (settings.teacherPhoto) {
                 document.querySelectorAll('.branding-teacher-photo').forEach(el => {
                     el.src = settings.teacherPhoto;
                 });
             }
 
-            // Apply page background
             this.applyBackground(pageKey);
         }
     };

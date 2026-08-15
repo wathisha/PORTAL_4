@@ -68,9 +68,17 @@
                 <i class="fa-solid fa-user-graduate"></i>
                 <span>Student Academic Editor</span>
             </button>
+            <button onclick="switchAdminTab('calendar')" id="adtab-btn-calendar" class="px-4 py-2 rounded-xl bg-slate-900 text-slate-300 border border-slate-700 hover:border-cyan-400/50 flex items-center space-x-2 transition">
+                <i class="fa-solid fa-calendar-days text-cyan-400"></i>
+                <span>Google / Teams Calendar</span>
+            </button>
+            <button onclick="switchAdminTab('theme')" id="adtab-btn-theme" class="px-4 py-2 rounded-xl bg-slate-900 text-slate-300 border border-slate-700 hover:border-purple-400/50 flex items-center space-x-2 transition">
+                <i class="fa-solid fa-wand-magic-sparkles text-purple-400"></i>
+                <span>ERP Theme Customizer</span>
+            </button>
             <button onclick="switchAdminTab('branding')" id="adtab-btn-branding" class="px-4 py-2 rounded-xl bg-slate-900 text-slate-300 border border-slate-700 hover:border-amber-400/50 flex items-center space-x-2 transition">
                 <i class="fa-solid fa-sliders text-amber-400"></i>
-                <span>ERP Branding & Teacher Profile</span>
+                <span>ERP Branding & Profile</span>
             </button>
             <button onclick="switchAdminTab('backgrounds')" id="adtab-btn-backgrounds" class="px-4 py-2 rounded-xl bg-slate-900 text-slate-300 border border-slate-700 hover:border-amber-400/50 flex items-center space-x-2 transition">
                 <i class="fa-solid fa-image text-rose-400"></i>
@@ -80,10 +88,7 @@
                 <i class="fa-brands fa-whatsapp text-emerald-400"></i>
                 <span>WhatsApp & Zoom Hub</span>
             </button>
-            <button onclick="switchAdminTab('calendar')" id="adtab-btn-calendar" class="px-4 py-2 rounded-xl bg-slate-900 text-slate-300 border border-slate-700 hover:border-amber-400/50 flex items-center space-x-2 transition">
-                <i class="fa-solid fa-calendar-plus text-cyan-400"></i>
-                <span>Calendar & Schedule</span>
-            </button>
+
             <button onclick="switchAdminTab('notifs')" id="adtab-btn-notifs" class="px-4 py-2 rounded-xl bg-slate-900 text-slate-300 border border-slate-700 hover:border-amber-400/50 flex items-center space-x-2 transition">
                 <i class="fa-solid fa-bullhorn text-amber-400"></i>
                 <span>Notices Broadcast</span>
@@ -517,23 +522,110 @@
             </div>
         </div>
 
-        <!-- TAB 5: ACADEMIC CALENDAR -->
+        <!-- TAB: GOOGLE / TEAMS CALENDAR & LIVE SCHEDULE (TEACHER / ADMIN VIEW) -->
         <div id="admin-sec-calendar" class="hidden space-y-6">
             <div class="glass-panel p-6 sm:p-8 space-y-6 border-cyan-500/30">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-slate-700">
-                    <div>
-                        <h3 class="text-xl font-bold font-cinzel text-cyan-300"><i class="fa-solid fa-calendar-days mr-2"></i>Academic Calendar & Live Schedule Manager</h3>
-                        <p class="text-xs text-slate-400">Add exams, revision masterclasses, lab practicals, or holidays to the calendar.</p>
+                
+                <!-- Google / Teams Top Control Bar -->
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-700">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-12 h-12 rounded-2xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-xl border border-cyan-500/40">
+                            <i class="fa-solid fa-calendar-days"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold font-cinzel text-slate-100">Google Calendar & Microsoft Teams Schedule Hub</h3>
+                            <p class="text-xs text-slate-400">Teacher & ERP Admin Event Scheduling, Meeting Links & Multi-View Calendar</p>
+                        </div>
                     </div>
-                    <button onclick="toggleAddEventModal()" class="bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs uppercase tracking-wider flex items-center space-x-1.5 transition">
-                        <i class="fa-solid fa-plus"></i>
-                        <span>Add Calendar Event</span>
-                    </button>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="goToTodayAdminCal()" class="bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 px-3.5 py-2 rounded-xl text-xs font-bold transition">
+                            Today
+                        </button>
+                        <div class="flex items-center space-x-1 bg-slate-950 border border-slate-800 rounded-xl p-1">
+                            <button onclick="navigateAdminCal(-1)" class="text-slate-400 hover:text-white px-2 py-1"><i class="fa-solid fa-chevron-left text-xs"></i></button>
+                            <span id="adminCalHeaderTitle" class="text-xs font-bold font-cinzel text-amber-300 px-2">August 2026</span>
+                            <button onclick="navigateAdminCal(1)" class="text-slate-400 hover:text-white px-2 py-1"><i class="fa-solid fa-chevron-right text-xs"></i></button>
+                        </div>
+                        <div class="flex rounded-xl bg-slate-950 p-1 border border-slate-800 text-xs font-bold">
+                            <button onclick="setAdminCalView('month')" id="adminCalBtnMonth" class="px-3 py-1.5 rounded-lg bg-cyan-500 text-slate-950 font-bold transition">Month</button>
+                            <button onclick="setAdminCalView('week')" id="adminCalBtnWeek" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition">Week</button>
+                            <button onclick="setAdminCalView('agenda')" id="adminCalBtnAgenda" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition">Agenda</button>
+                        </div>
+                        <button onclick="toggleAddEventModal()" class="bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs uppercase tracking-wider flex items-center space-x-1.5 shadow-md transition">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>New Event</span>
+                        </button>
+                    </div>
                 </div>
 
-                <div id="adminCalendarEventsList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    <!-- Dynamic Events -->
+                <!-- Calendar Filters Bar -->
+                <div class="flex flex-wrap items-center justify-between gap-4 text-xs font-mono bg-slate-950/60 p-3 rounded-2xl border border-slate-800">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <span class="text-slate-400 text-[11px] font-bold uppercase">Event Types:</span>
+                        <label class="flex items-center space-x-1.5 cursor-pointer">
+                            <input type="checkbox" checked id="filterCalExam" onchange="renderAdminCalendar()" class="rounded bg-slate-900 border-slate-700 text-rose-500 focus:ring-0">
+                            <span class="text-rose-400 font-bold">🔴 Exams</span>
+                        </label>
+                        <label class="flex items-center space-x-1.5 cursor-pointer">
+                            <input type="checkbox" checked id="filterCalClass" onchange="renderAdminCalendar()" class="rounded bg-slate-900 border-slate-700 text-emerald-500 focus:ring-0">
+                            <span class="text-emerald-400 font-bold">🟢 Live Classes</span>
+                        </label>
+                        <label class="flex items-center space-x-1.5 cursor-pointer">
+                            <input type="checkbox" checked id="filterCalAssignment" onchange="renderAdminCalendar()" class="rounded bg-slate-900 border-slate-700 text-amber-500 focus:ring-0">
+                            <span class="text-amber-400 font-bold">🟡 Assignments</span>
+                        </label>
+                        <label class="flex items-center space-x-1.5 cursor-pointer">
+                            <input type="checkbox" checked id="filterCalHoliday" onchange="renderAdminCalendar()" class="rounded bg-slate-900 border-slate-700 text-purple-500 focus:ring-0">
+                            <span class="text-purple-400 font-bold">🟣 Holidays</span>
+                        </label>
+                    </div>
+
+                    <div class="flex items-center space-x-2">
+                        <span class="text-slate-400 text-[11px]">Grade Filter:</span>
+                        <select id="adminCalGradeFilter" onchange="renderAdminCalendar()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1 text-xs text-slate-100">
+                            <option value="All">All Grades</option>
+                            <option value="06 - Science">Grade 06</option>
+                            <option value="07 - Science">Grade 07</option>
+                            <option value="08 - Science">Grade 08</option>
+                            <option value="09 - Science">Grade 09</option>
+                            <option value="10 - Science">Grade 10</option>
+                            <option value="11 - Science">Grade 11</option>
+                        </select>
+                    </div>
                 </div>
+
+                <!-- Month View Container -->
+                <div id="adminCalMonthView" class="overflow-x-auto">
+                    <div class="min-w-[700px]">
+                        <div class="grid grid-cols-7 gap-1 text-center font-bold text-xs text-slate-400 uppercase py-2 bg-slate-950/80 rounded-xl mb-2">
+                            <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+                        </div>
+                        <div id="adminCalendarGrid" class="grid grid-cols-7 gap-2">
+                            <!-- Populated via JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Week View Container -->
+                <div id="adminCalWeekView" class="hidden overflow-x-auto">
+                    <div class="min-w-[750px] space-y-2">
+                        <div class="grid grid-cols-8 gap-1 text-center font-bold text-xs text-slate-400 uppercase py-2 bg-slate-950/80 rounded-xl">
+                            <span>Time</span><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+                        </div>
+                        <div id="adminWeekBodyGrid" class="space-y-1">
+                            <!-- Populated via JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Agenda / Schedule View Container -->
+                <div id="adminCalAgendaView" class="hidden space-y-4">
+                    <div id="adminAgendaList" class="space-y-3">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+
             </div>
         </div>
 
@@ -573,6 +665,63 @@
 
                 <div id="adminSharedFilesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     <!-- Dynamic Shared Files -->
+                </div>
+            </div>
+        </div>
+
+
+        <!-- TAB: ERP THEME & VISUAL STYLING CUSTOMIZER -->
+        <div id="admin-sec-theme" class="hidden space-y-6">
+            <div class="glass-panel p-6 sm:p-8 space-y-6 border-purple-500/30">
+                <div class="pb-3 border-b border-slate-700">
+                    <h3 class="text-xl font-bold font-cinzel text-purple-300"><i class="fa-solid fa-wand-magic-sparkles mr-2"></i>ERP Theme & Color Customizer</h3>
+                    <p class="text-xs text-slate-400">Teacher and Admin configuration for primary color accents, glowing gradients, and dark theme presets across the entire portal.</p>
+                </div>
+
+                <!-- Theme Presets Grid -->
+                <div class="space-y-3">
+                    <h4 class="text-xs font-bold font-cinzel text-slate-300 uppercase tracking-wider">Choose Theme Preset:</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="themePresetsGrid">
+                        <!-- Preset Cards dynamically generated -->
+                    </div>
+                </div>
+
+                <!-- Custom Theme Fine-Tuning -->
+                <div class="pt-4 border-t border-slate-800 space-y-4">
+                    <h4 class="text-xs font-bold font-cinzel text-slate-300 uppercase tracking-wider">Fine-Tune Color Accents:</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-slate-950/60 p-4 rounded-2xl border border-slate-800">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 mb-1">Primary Accent Color:</label>
+                            <div class="flex items-center space-x-2">
+                                <input type="color" id="themePrimaryColorPicker" value="#f59e0b" class="w-10 h-10 rounded-xl bg-transparent border-0 cursor-pointer">
+                                <input type="text" id="themePrimaryColorHex" value="#f59e0b" class="w-28 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 font-mono">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 mb-1">Glow / Highlight Color:</label>
+                            <div class="flex items-center space-x-2">
+                                <input type="color" id="themeGlowColorPicker" value="#e11d48" class="w-10 h-10 rounded-xl bg-transparent border-0 cursor-pointer">
+                                <input type="text" id="themeGlowColorHex" value="#e11d48" class="w-28 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 font-mono">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 mb-1">Secondary Cyan Accent:</label>
+                            <div class="flex items-center space-x-2">
+                                <input type="color" id="themeSecondaryColorPicker" value="#06b6d4" class="w-10 h-10 rounded-xl bg-transparent border-0 cursor-pointer">
+                                <input type="text" id="themeSecondaryColorHex" value="#06b6d4" class="w-28 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 font-mono">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center pt-3 border-t border-slate-800">
+                    <button type="button" onclick="resetThemeToDefault()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-4 py-2.5 rounded-xl text-xs font-bold transition">
+                        Reset to Default Crimson
+                    </button>
+                    <button type="button" onclick="saveCustomTheme()" class="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-400 hover:to-pink-400 text-white font-extrabold px-6 py-2.5 rounded-xl text-xs uppercase tracking-wider shadow-lg transition flex items-center space-x-2">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span>Save & Apply Theme</span>
+                    </button>
                 </div>
             </div>
         </div>
@@ -715,6 +864,41 @@
                     <button type="submit" class="px-5 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs transition">Upload & Attach</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+
+    <!-- MODAL: EVENT DETAILS (GOOGLE / TEAMS POPUP) -->
+    <div id="adminEventDetailModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-slate-900 border border-cyan-500/50 rounded-3xl p-6 max-w-md w-full space-y-4 shadow-2xl">
+            <div class="flex justify-between items-center pb-2 border-b border-slate-800">
+                <div class="flex items-center space-x-2">
+                    <span id="adminEvtModalCategoryBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/20 text-cyan-300 uppercase font-mono">Event</span>
+                    <span id="adminEvtModalGradeBadge" class="px-2 py-0.5 rounded-full text-[10px] bg-slate-950 text-slate-400 border border-slate-800 font-mono">06 - Science</span>
+                </div>
+                <button onclick="closeAdminEventDetailModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <h3 class="text-base font-bold font-cinzel text-slate-100" id="adminEvtModalTitle">Event Title</h3>
+            <div class="space-y-2 text-xs text-slate-300 bg-slate-950/70 p-3 rounded-xl border border-slate-800">
+                <p><i class="fa-regular fa-calendar mr-2 text-amber-400"></i>Date: <span id="adminEvtModalDate" class="font-mono font-bold text-slate-200">2026-08-20</span></p>
+                <p><i class="fa-regular fa-clock mr-2 text-cyan-400"></i>Time: <span id="adminEvtModalTime" class="font-mono text-slate-200">08:30 AM - 10:30 AM</span></p>
+                <p id="adminEvtModalDesc" class="text-slate-400 pt-1 text-[11px]">Description...</p>
+            </div>
+            <div id="adminEvtModalMeetingAction" class="pt-2">
+                <a id="adminEvtModalJoinBtn" href="#" target="_blank" class="w-full bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center space-x-2 transition shadow-md">
+                    <i class="fa-solid fa-video"></i>
+                    <span>Join Microsoft Teams Meeting</span>
+                </a>
+            </div>
+            <div class="flex justify-between items-center pt-2 border-t border-slate-800">
+                <button id="adminEvtModalDeleteBtn" class="text-red-400 hover:text-red-300 text-xs font-bold flex items-center space-x-1">
+                    <i class="fa-solid fa-trash-can"></i>
+                    <span>Delete Event</span>
+                </button>
+                <button onclick="closeAdminEventDetailModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-4 py-1.5 rounded-xl text-xs font-bold">
+                    Close
+                </button>
+            </div>
         </div>
     </div>
 
@@ -1150,7 +1334,7 @@
         }
 
         function switchAdminTab(tabKey) {
-            ['students', 'branding', 'backgrounds', 'live', 'calendar', 'notifs', 'files'].forEach(k => {
+            ['students', 'calendar', 'theme', 'branding', 'backgrounds', 'live', 'notifs', 'files'].forEach(k => {
                 const sec = document.getElementById(`admin-sec-${k}`);
                 const btn = document.getElementById(`adtab-btn-${k}`);
                 if (k === tabKey) {
@@ -1610,6 +1794,331 @@
 
             window.LMSCore.saveZoomSession({ meetingUrl, meetingId, passcode, startTime, isLive: true });
             alert("Zoom settings saved successfully!");
+        }
+
+
+        let adminCalYear = 2026;
+        let adminCalMonth = 7; // August
+        let adminCalViewMode = 'month'; // 'month', 'week', 'agenda'
+
+        // --- ERP THEME PRESETS & CUSTOMIZER ---
+        function renderThemePresetsUI() {
+            const container = document.getElementById('themePresetsGrid');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const currentTheme = window.LMSCore.getTheme();
+            const presets = window.LMSCore.THEME_PRESETS;
+
+            Object.keys(presets).forEach(key => {
+                const t = presets[key];
+                const isSelected = (currentTheme.id === key || currentTheme.name === t.name);
+
+                const card = document.createElement('div');
+                card.className = `p-4 rounded-2xl border transition cursor-pointer flex flex-col justify-between space-y-3 ${
+                    isSelected ? 'border-amber-400 bg-amber-500/10 shadow-lg shadow-amber-500/10' : 'border-slate-800 bg-slate-950/70 hover:border-slate-700'
+                }`;
+                card.onclick = () => selectThemePreset(key);
+
+                card.innerHTML = `
+                    <div class="space-y-1">
+                        <div class="flex justify-between items-center">
+                            <h5 class="text-xs font-bold text-slate-100 font-cinzel">${t.name}</h5>
+                            ${isSelected ? '<span class="text-[9px] bg-amber-500 text-slate-950 px-2 py-0.5 rounded-full font-bold">Active</span>' : ''}
+                        </div>
+                        <p class="text-[10px] text-slate-400">Atmospheric color scheme</p>
+                    </div>
+
+                    <div class="flex items-center space-x-2 pt-2 border-t border-slate-800">
+                        <span class="w-5 h-5 rounded-full border border-slate-700 shadow" style="background-color: ${t.primaryAccent};" title="Primary Accent"></span>
+                        <span class="w-5 h-5 rounded-full border border-slate-700 shadow" style="background-color: ${t.glowAccent};" title="Glow Accent"></span>
+                        <span class="w-5 h-5 rounded-full border border-slate-700 shadow" style="background-color: ${t.secondaryAccent};" title="Secondary Accent"></span>
+                        <span class="text-[10px] font-mono text-slate-400 ml-auto">${t.primaryAccent}</span>
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+
+            if (document.getElementById('themePrimaryColorPicker')) {
+                document.getElementById('themePrimaryColorPicker').value = currentTheme.primaryAccent || '#f59e0b';
+                document.getElementById('themePrimaryColorHex').value = currentTheme.primaryAccent || '#f59e0b';
+                document.getElementById('themeGlowColorPicker').value = currentTheme.glowAccent || '#e11d48';
+                document.getElementById('themeGlowColorHex').value = currentTheme.glowAccent || '#e11d48';
+                document.getElementById('themeSecondaryColorPicker').value = currentTheme.secondaryAccent || '#06b6d4';
+                document.getElementById('themeSecondaryColorHex').value = currentTheme.secondaryAccent || '#06b6d4';
+            }
+        }
+
+        function selectThemePreset(key) {
+            window.LMSCore.saveTheme(key);
+            renderThemePresetsUI();
+            alert(`Theme preset "${window.LMSCore.THEME_PRESETS[key].name}" applied across all ERP pages!`);
+        }
+
+        function saveCustomTheme() {
+            const p = document.getElementById('themePrimaryColorPicker').value;
+            const g = document.getElementById('themeGlowColorPicker').value;
+            const s = document.getElementById('themeSecondaryColorPicker').value;
+
+            const customTheme = {
+                id: 'custom',
+                name: 'Custom Tailored Theme',
+                bgDark: '#0c0710',
+                panelBg: 'rgba(24, 14, 30, 0.82)',
+                borderColor: `${g}55`,
+                primaryAccent: p,
+                glowAccent: g,
+                secondaryAccent: s,
+                gradientTint: `radial-gradient(circle at 50% 0%, ${g}33 0%, transparent 60%), radial-gradient(circle at 90% 80%, ${p}22 0%, transparent 50%)`
+            };
+
+            window.LMSCore.saveTheme(customTheme);
+            renderThemePresetsUI();
+            alert("Custom theme settings saved and applied across all portal pages!");
+        }
+
+        function resetThemeToDefault() {
+            selectThemePreset('crimson-amber');
+        }
+
+        // --- GOOGLE / TEAMS CALENDAR CONTROLS & VIEWS (TEACHER ADMIN) ---
+        function setAdminCalView(view) {
+            adminCalViewMode = view;
+            ['month', 'week', 'agenda'].forEach(v => {
+                const btn = document.getElementById(`adminCalBtn${v.charAt(0).toUpperCase() + v.slice(1)}`);
+                const viewEl = document.getElementById(`adminCal${v.charAt(0).toUpperCase() + v.slice(1)}View`);
+                if (btn && viewEl) {
+                    if (v === view) {
+                        btn.className = "px-3 py-1.5 rounded-lg bg-cyan-500 text-slate-950 font-bold transition";
+                        viewEl.classList.remove('hidden');
+                    } else {
+                        btn.className = "px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition";
+                        viewEl.classList.add('hidden');
+                    }
+                }
+            });
+            renderAdminCalendar();
+        }
+
+        function goToTodayAdminCal() {
+            adminCalYear = 2026;
+            adminCalMonth = 7; // August
+            renderAdminCalendar();
+        }
+
+        function navigateAdminCal(delta) {
+            adminCalMonth += delta;
+            if (adminCalMonth < 0) { adminCalMonth = 11; adminCalYear--; }
+            if (adminCalMonth > 11) { adminCalMonth = 0; adminCalYear++; }
+            renderAdminCalendar();
+        }
+
+        function renderAdminCalendar() {
+            const header = document.getElementById('adminCalHeaderTitle');
+            if (!header) return;
+
+            const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+            header.textContent = `${monthNames[adminCalMonth]} ${adminCalYear}`;
+
+            let events = window.LMSCore ? window.LMSCore.getCalendarEvents() : [];
+
+            const examEl = document.getElementById('filterCalExam');
+            const classEl = document.getElementById('filterCalClass');
+            const assignEl = document.getElementById('filterCalAssignment');
+            const holEl = document.getElementById('filterCalHoliday');
+            const gradeEl = document.getElementById('adminCalGradeFilter');
+
+            const showExam = examEl ? examEl.checked : true;
+            const showClass = classEl ? classEl.checked : true;
+            const showAssignment = assignEl ? assignEl.checked : true;
+            const showHoliday = holEl ? holEl.checked : true;
+            const gradeFilter = gradeEl ? gradeEl.value : 'All';
+
+            events = events.filter(e => {
+                if (e.category === 'Exam' && !showExam) return false;
+                if (e.category === 'Class' && !showClass) return false;
+                if (e.category === 'Assignment' && !showAssignment) return false;
+                if (e.category === 'Holiday' && !showHoliday) return false;
+                if (gradeFilter !== 'All' && e.grade !== 'All Classes' && e.grade !== gradeFilter) return false;
+                return true;
+            });
+
+            if (adminCalViewMode === 'month') {
+                renderAdminCalMonth(events);
+            } else if (adminCalViewMode === 'week') {
+                renderAdminCalWeek(events);
+            } else if (adminCalViewMode === 'agenda') {
+                renderAdminCalAgenda(events);
+            }
+        }
+
+        function renderAdminCalMonth(events) {
+            const grid = document.getElementById('adminCalendarGrid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            const firstDay = new Date(adminCalYear, adminCalMonth, 1).getDay();
+            const daysInMonth = new Date(adminCalYear, adminCalMonth + 1, 0).getDate();
+
+            for (let i = 0; i < firstDay; i++) {
+                const emptyCell = document.createElement('div');
+                emptyCell.className = "gcal-day-cell opacity-30";
+                grid.appendChild(emptyCell);
+            }
+
+            for (let d = 1; d <= daysInMonth; d++) {
+                const dateStr = `${adminCalYear}-${String(adminCalMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                const dayEvents = events.filter(e => e.date === dateStr);
+                const isToday = (adminCalYear === 2026 && adminCalMonth === 7 && d === 15);
+
+                const cell = document.createElement('div');
+                cell.className = `gcal-day-cell ${isToday ? 'today' : ''} flex flex-col justify-between overflow-hidden`;
+
+                let chipsHtml = '';
+                dayEvents.forEach(e => {
+                    const bgColor = e.color || (e.category === 'Exam' ? '#e11d48' : e.category === 'Class' ? '#10b981' : '#f59e0b');
+                    chipsHtml += `
+                        <div onclick="showAdminEventDetails('${e.id}')" class="gcal-event-chip text-white" style="background-color: ${bgColor};" title="${e.title} (${e.time})">
+                            <span class="w-1.5 h-1.5 rounded-full bg-white flex-shrink-0"></span>
+                            <span class="truncate">${e.time ? e.time.split(' ')[0] : ''} ${e.title}</span>
+                        </div>
+                    `;
+                });
+
+                cell.innerHTML = `
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-xs font-bold ${isToday ? 'bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded-full font-mono' : 'text-slate-300 font-mono'}">${d}</span>
+                        ${dayEvents.length > 0 ? `<span class="text-[10px] text-slate-400 font-mono">${dayEvents.length} event${dayEvents.length > 1 ? 's' : ''}</span>` : ''}
+                    </div>
+                    <div class="overflow-y-auto max-h-20 space-y-1">
+                        ${chipsHtml}
+                    </div>
+                `;
+
+                grid.appendChild(cell);
+            }
+        }
+
+        function renderAdminCalWeek(events) {
+            const body = document.getElementById('adminWeekBodyGrid');
+            if (!body) return;
+            body.innerHTML = '';
+
+            const hours = ["08:00 AM", "09:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", "01:00 PM", "02:00 PM", "03:00 PM", "04:00 PM", "05:00 PM"];
+
+            hours.forEach(h => {
+                const row = document.createElement('div');
+                row.className = "gcal-time-slot-row";
+                
+                let cellsHtml = `<div class="gcal-time-col">${h}</div>`;
+                for (let day = 0; day < 7; day++) {
+                    const targetDate = 15 + day;
+                    const dateStr = `2026-08-${String(targetDate).padStart(2, '0')}`;
+                    const slotEvents = events.filter(e => e.date === dateStr && (e.time || '').toLowerCase().includes(h.split(' ')[0].toLowerCase()));
+
+                    let slotContent = '';
+                    slotEvents.forEach(e => {
+                        slotContent += `
+                            <div onclick="showAdminEventDetails('${e.id}')" class="text-[10px] p-1 rounded font-bold text-white truncate cursor-pointer" style="background-color: ${e.color || '#06b6d4'};">
+                                ${e.title}
+                            </div>
+                        `;
+                    });
+
+                    cellsHtml += `<div class="gcal-slot-cell">${slotContent}</div>`;
+                }
+
+                row.innerHTML = cellsHtml;
+                body.appendChild(row);
+            });
+        }
+
+        function renderAdminCalAgenda(events) {
+            const list = document.getElementById('adminAgendaList');
+            if (!list) return;
+            list.innerHTML = '';
+
+            if (events.length === 0) {
+                list.innerHTML = '<p class="text-xs text-slate-400 p-4 text-center">No events found matching current criteria.</p>';
+                return;
+            }
+
+            events.forEach(e => {
+                const item = document.createElement('div');
+                item.className = "glass-panel p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-slate-800 hover:border-cyan-400/40 transition";
+                item.innerHTML = `
+                    <div class="flex items-center space-x-4">
+                        <div class="w-12 h-12 rounded-2xl flex flex-col items-center justify-center font-bold text-white border" style="background-color: ${e.color || '#06b6d4'}22; border-color: ${e.color || '#06b6d4'};">
+                            <span class="text-sm font-mono">${e.date.split('-')[2]}</span>
+                            <span class="text-[9px] uppercase font-mono">Aug</span>
+                        </div>
+                        <div>
+                            <div class="flex items-center space-x-2">
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold text-white font-mono" style="background-color: ${e.color || '#06b6d4'};">${e.category}</span>
+                                <span class="text-xs text-slate-400 font-mono"><i class="fa-regular fa-clock mr-1"></i>${e.time} • ${e.grade}</span>
+                            </div>
+                            <h4 class="text-sm font-bold font-cinzel text-slate-100 mt-1">${e.title}</h4>
+                            <p class="text-xs text-slate-400">${e.description || ''}</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center space-x-2">
+                        ${e.meetingLink ? `
+                            <a href="${e.meetingLink}" target="_blank" class="bg-cyan-600/30 hover:bg-cyan-600/40 text-cyan-300 border border-cyan-500/40 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center space-x-1 transition">
+                                <i class="fa-solid fa-video text-xs"></i>
+                                <span>Join</span>
+                            </a>
+                        ` : ''}
+                        <button onclick="confirmDeleteAdminEvent('${e.id}', '${e.title}')" class="bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/40 p-2 rounded-xl text-xs transition" title="Delete Event">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function showAdminEventDetails(evtId) {
+            const events = window.LMSCore ? window.LMSCore.getCalendarEvents() : [];
+            const evt = events.find(e => e.id === evtId);
+            if (!evt) return;
+
+            document.getElementById('adminEvtModalTitle').textContent = evt.title;
+            document.getElementById('adminEvtModalDate').textContent = evt.date;
+            document.getElementById('adminEvtModalTime').textContent = evt.time;
+            document.getElementById('adminEvtModalDesc').textContent = evt.description || 'No description provided.';
+            document.getElementById('adminEvtModalCategoryBadge').textContent = evt.category;
+            document.getElementById('adminEvtModalGradeBadge').textContent = evt.grade || '06 - Science';
+
+            const joinAction = document.getElementById('adminEvtModalMeetingAction');
+            const joinBtn = document.getElementById('adminEvtModalJoinBtn');
+            if (evt.meetingLink) {
+                joinBtn.href = evt.meetingLink;
+                joinBtn.innerHTML = `<i class="fa-solid fa-video mr-1.5"></i>Join on ${evt.meetingPlatform || 'Microsoft Teams'}`;
+                joinAction.classList.remove('hidden');
+            } else {
+                joinAction.classList.add('hidden');
+            }
+
+            document.getElementById('adminEvtModalDeleteBtn').onclick = () => {
+                confirmDeleteAdminEvent(evt.id, evt.title);
+                closeAdminEventDetailModal();
+            };
+
+            document.getElementById('adminEventDetailModal').classList.remove('hidden');
+        }
+
+        function closeAdminEventDetailModal() {
+            document.getElementById('adminEventDetailModal').classList.add('hidden');
+        }
+
+        function confirmDeleteAdminEvent(id, title) {
+            if (confirm(`Delete calendar event "${title}"?`)) {
+                window.LMSCore.deleteCalendarEvent(id);
+                renderAdminCalendar();
+                alert(`Event "${title}" deleted.`);
+            }
         }
 
         // --- EVENTS LIST ---

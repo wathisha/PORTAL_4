@@ -12,6 +12,14 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script>
+        // STRICT ACCESS CONTROL: ONLY LOGGED IN STUDENT OR TEACHER/ADMIN CAN ACCESS
+        const isAdminAuth = sessionStorage.getItem('admin_authenticated') === 'true';
+        const isStudentAuth = sessionStorage.getItem('student_authenticated') === 'true';
+
+        if (!isAdminAuth && !isStudentAuth) {
+            window.location.href = 'index.html?login_required=true';
+        }
+
         tailwind.config = {
             theme: {
                 extend: {
@@ -41,29 +49,39 @@
 
             <!-- Header Actions -->
             <div class="flex items-center space-x-3">
-                <a href="students_directory.html" class="bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/40 px-3 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition">
-                    <i class="fa-solid fa-lock text-[10px] text-amber-400 mr-0.5"></i>
-                    <i class="fa-solid fa-users text-xs"></i>
-                    <span class="hidden sm:inline">Students Directory</span>
-                    <span class="text-[9px] bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded ml-1 font-mono uppercase">Teacher</span>
-                </a>
+                <div id="teacherAdminBadge" class="hidden items-center space-x-2">
+                    <a href="students_directory.html" class="bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/40 px-3 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition">
+                        <i class="fa-solid fa-users text-xs"></i>
+                        <span class="hidden sm:inline">Students Directory</span>
+                    </a>
+                    <a href="admin.html" class="bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 px-3 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition">
+                        <i class="fa-solid fa-sliders text-xs"></i>
+                        <span class="hidden sm:inline">Teacher Dashboard</span>
+                    </a>
+                </div>
+
+                <div class="flex items-center space-x-2 bg-slate-900/80 px-3 py-1.5 rounded-xl border border-slate-800 text-xs">
+                    <i class="fa-solid fa-user-circle text-amber-400"></i>
+                    <span id="headerUserGreeting" class="text-slate-300 font-mono text-[11px]">Student</span>
+                </div>
+
                 <button onclick="window.print()" class="bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 px-3 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition">
                     <i class="fa-solid fa-print text-xs"></i>
                     <span class="hidden sm:inline">Print Scorecard</span>
                 </button>
-                <a href="index.html" class="bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 px-3 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition">
+                <button onclick="logoutSession()" class="bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/40 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition">
                     <i class="fa-solid fa-right-from-bracket"></i>
                     <span>Log Out</span>
-                </a>
+                </button>
             </div>
         </div>
     </header>
 
-    <!-- Student Switcher Bar (For Demo & Quick Multi-Student Navigation) -->
-    <section class="bg-slate-950/80 border-b border-slate-800 py-2.5 px-4 overflow-x-auto no-print">
+    <!-- Student Switcher Bar (Only Visible for Authenticated Teacher / Admin) -->
+    <section id="adminStudentSwitcherSection" class="hidden bg-slate-950/80 border-b border-slate-800 py-2.5 px-4 overflow-x-auto no-print">
         <div class="max-w-7xl mx-auto flex items-center space-x-3 text-xs">
             <span class="text-slate-400 font-bold uppercase tracking-wider text-[11px] flex items-center whitespace-nowrap">
-                <i class="fa-solid fa-user-graduate text-amber-400 mr-1.5"></i>Select Enrolled Student:
+                <i class="fa-solid fa-user-gear text-amber-400 mr-1.5"></i>Teacher Student View:
             </span>
             <div id="studentPillContainer" class="flex space-x-2 overflow-x-auto py-1">
                 <!-- Dynamic Student Switcher Pills -->
@@ -74,7 +92,7 @@
     <!-- Main Container -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full space-y-8">
 
-        <!-- Top Student & Educator Showcase Banner -->
+        <!-- Top Student Showcase Banner -->
         <section class="glass-panel p-6 sm:p-8 relative overflow-hidden border-rose-500/30">
             <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
                 
@@ -144,7 +162,7 @@
                 </a>
                 <a id="zoomClassBtn" href="#" target="_blank" class="flex-1 md:flex-none bg-blue-600 hover:bg-blue-500 text-white font-bold px-4 py-2 rounded-xl text-xs flex items-center justify-center space-x-1.5 shadow-lg shadow-blue-600/20 transition">
                     <i class="fa-solid fa-video text-xs"></i>
-                    <span>Join Zoom Class</span>
+                    <span>Join Zoom / Teams Class</span>
                 </a>
             </div>
         </section>
@@ -155,14 +173,14 @@
                 <i class="fa-solid fa-chart-line"></i>
                 <span>Weekly & Term Results</span>
             </button>
+            <button onclick="switchTab('calendar')" id="tab-btn-calendar" class="student-tab-btn px-4 py-2.5 text-xs font-bold rounded-t-xl text-slate-400 flex items-center space-x-2">
+                <i class="fa-solid fa-calendar-days text-cyan-400"></i>
+                <span>Google / Teams Calendar</span>
+            </button>
             <button onclick="switchTab('notifs')" id="tab-btn-notifs" class="student-tab-btn px-4 py-2.5 text-xs font-bold rounded-t-xl text-slate-400 flex items-center space-x-2">
                 <i class="fa-solid fa-bullhorn"></i>
                 <span>Grade Notices</span>
                 <span class="bg-rose-500 text-white text-[10px] px-1.5 py-0.2 rounded-full font-mono" id="notifsBadge">3</span>
-            </button>
-            <button onclick="switchTab('calendar')" id="tab-btn-calendar" class="student-tab-btn px-4 py-2.5 text-xs font-bold rounded-t-xl text-slate-400 flex items-center space-x-2">
-                <i class="fa-solid fa-calendar-days"></i>
-                <span>Live Schedule & Exams</span>
             </button>
             <button onclick="switchTab('files')" id="tab-btn-files" class="student-tab-btn px-4 py-2.5 text-xs font-bold rounded-t-xl text-slate-400 flex items-center space-x-2">
                 <i class="fa-solid fa-folder-open"></i>
@@ -291,7 +309,96 @@
 
             </div>
 
-            <!-- TAB 2: GRADE-WISE NOTIFICATIONS & ANNOUNCEMENTS -->
+            <!-- TAB 2: GOOGLE / TEAMS CALENDAR & LIVE SCHEDULE -->
+            <div id="st-tab-calendar" class="hidden space-y-6">
+                <div class="glass-panel p-6 space-y-6 border-cyan-500/30">
+                    
+                    <!-- Calendar Top Control Bar (Google & Teams Style) -->
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-700">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-lg border border-cyan-500/40">
+                                <i class="fa-solid fa-calendar-days"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold font-cinzel text-slate-100">Live Academic Calendar & Teams Schedule</h3>
+                                <p class="text-xs text-slate-400">Interactive Google Calendar & Microsoft Teams Grid View</p>
+                            </div>
+                        </div>
+
+                        <!-- Controls -->
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="goToTodayStCal()" class="bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-xl text-xs font-bold transition">
+                                Today
+                            </button>
+                            <div class="flex items-center space-x-1 bg-slate-950 border border-slate-800 rounded-xl p-1">
+                                <button onclick="navigateStCal(-1)" class="text-slate-400 hover:text-white px-2 py-1"><i class="fa-solid fa-chevron-left text-xs"></i></button>
+                                <span id="stCalHeaderTitle" class="text-xs font-bold font-cinzel text-amber-300 px-2">August 2026</span>
+                                <button onclick="navigateStCal(1)" class="text-slate-400 hover:text-white px-2 py-1"><i class="fa-solid fa-chevron-right text-xs"></i></button>
+                            </div>
+                            <div class="flex rounded-xl bg-slate-950 p-1 border border-slate-800 text-xs font-bold">
+                                <button onclick="setStCalView('month')" id="stCalBtnMonth" class="px-3 py-1 rounded-lg bg-cyan-500 text-slate-950 font-bold transition">Month</button>
+                                <button onclick="setStCalView('week')" id="stCalBtnWeek" class="px-3 py-1 rounded-lg text-slate-400 hover:text-slate-200 transition">Week</button>
+                                <button onclick="setStCalView('agenda')" id="stCalBtnAgenda" class="px-3 py-1 rounded-lg text-slate-400 hover:text-slate-200 transition">Agenda</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Category Pills Filter -->
+                    <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+                        <span class="text-slate-400 text-[11px] font-bold uppercase mr-1">Event Types:</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-300 font-bold flex items-center space-x-1.5">
+                            <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                            <span>Exams & Tests</span>
+                        </span>
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold flex items-center space-x-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                            <span>Live Classes</span>
+                        </span>
+                        <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 font-bold flex items-center space-x-1.5">
+                            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                            <span>Assignments</span>
+                        </span>
+                        <span class="px-2.5 py-1 rounded-lg bg-purple-500/20 border border-purple-500/40 text-purple-300 font-bold flex items-center space-x-1.5">
+                            <span class="w-2 h-2 rounded-full bg-purple-500"></span>
+                            <span>Holidays</span>
+                        </span>
+                    </div>
+
+                    <!-- Month View Container -->
+                    <div id="stCalMonthView" class="overflow-x-auto">
+                        <div class="min-w-[680px]">
+                            <div class="grid grid-cols-7 gap-1 text-center font-bold text-xs text-slate-400 uppercase py-2 bg-slate-950/80 rounded-xl mb-2">
+                                <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+                            </div>
+                            <div id="stCalendarGrid" class="grid grid-cols-7 gap-2">
+                                <!-- Populated via JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Week View Container -->
+                    <div id="stCalWeekView" class="hidden overflow-x-auto">
+                        <div class="min-w-[700px] space-y-2">
+                            <div id="stWeekHeaderGrid" class="grid grid-cols-8 gap-1 text-center font-bold text-xs text-slate-400 uppercase py-2 bg-slate-950/80 rounded-xl">
+                                <span>Time</span><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+                            </div>
+                            <div id="stWeekBodyGrid" class="space-y-1">
+                                <!-- Populated via JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Agenda / Schedule View Container -->
+                    <div id="stCalAgendaView" class="hidden space-y-4">
+                        <div id="stAgendaList" class="space-y-3">
+                            <!-- Populated via JS -->
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- TAB 3: GRADE-WISE NOTIFICATIONS & ANNOUNCEMENTS -->
             <div id="st-tab-notifs" class="hidden space-y-6">
                 <div class="glass-panel p-6 space-y-6 border-amber-500/30">
                     <div class="flex justify-between items-center pb-4 border-b border-slate-700">
@@ -303,35 +410,6 @@
 
                     <div id="stNotifsContainer" class="space-y-4">
                         <!-- Populated via JS -->
-                    </div>
-                </div>
-            </div>
-
-            <!-- TAB 3: ACADEMIC CALENDAR & TEAMS/GOOGLE STYLE SCHEDULE -->
-            <div id="st-tab-calendar" class="hidden space-y-6">
-                <div class="glass-panel p-6 space-y-6 border-cyan-500/30">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-700">
-                        <div>
-                            <h3 class="text-xl font-bold font-cinzel text-slate-100"><i class="fa-solid fa-calendar-days mr-2 text-cyan-400"></i>Academic Calendar & Live Class Schedule</h3>
-                            <p class="text-xs text-slate-400">Microsoft Teams & Google Calendar Grid View</p>
-                        </div>
-                        <div class="flex items-center space-x-2">
-                            <button onclick="navigateStCal(-1)" class="bg-slate-900 hover:bg-slate-800 text-slate-300 p-2 rounded-xl border border-slate-700 text-xs"><i class="fa-solid fa-chevron-left"></i></button>
-                            <span id="stCalMonthHeader" class="text-sm font-bold font-cinzel text-amber-300 px-3">August 2026</span>
-                            <button onclick="navigateStCal(1)" class="bg-slate-900 hover:bg-slate-800 text-slate-300 p-2 rounded-xl border border-slate-700 text-xs"><i class="fa-solid fa-chevron-right"></i></button>
-                        </div>
-                    </div>
-
-                    <!-- Calendar Month Grid -->
-                    <div class="overflow-x-auto">
-                        <div class="min-w-[650px]">
-                            <div class="grid grid-cols-7 gap-1 text-center font-bold text-xs text-slate-400 uppercase py-2 bg-slate-950/80 rounded-xl mb-2">
-                                <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
-                            </div>
-                            <div id="stCalendarGrid" class="grid grid-cols-7 gap-2">
-                                <!-- Calendar days populated by JS -->
-                            </div>
-                        </div>
                     </div>
                 </div>
             </div>
@@ -412,36 +490,27 @@
         </div>
     </div>
 
-    <!-- Floating Background Customizer Quick Action -->
-    <div class="fixed bottom-4 right-4 z-40 no-print">
-        <button onclick="toggleQuickBgModal()" title="Customize Page Background" class="bg-slate-900/90 hover:bg-slate-800 text-amber-400 border border-amber-500/40 px-3.5 py-2.5 rounded-full text-xs font-bold shadow-2xl flex items-center space-x-2 backdrop-blur-md transition">
-            <i class="fa-solid fa-palette text-sm"></i>
-            <span class="hidden sm:inline">Edit Background</span>
-        </button>
-    </div>
-
-    <!-- Quick Background Modal -->
-    <div id="quickBgModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
-        <div class="bg-slate-900 border border-amber-500/50 rounded-3xl p-6 max-w-md w-full space-y-4 shadow-2xl">
+    <!-- Event Detail Popup Modal (Google/Teams Style) -->
+    <div id="eventDetailModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-slate-900 border border-cyan-500/50 rounded-3xl p-6 max-w-md w-full space-y-4 shadow-2xl">
             <div class="flex justify-between items-center pb-2 border-b border-slate-800">
-                <h3 class="text-base font-bold font-cinzel text-amber-300"><i class="fa-solid fa-image mr-2"></i>Edit Page Background</h3>
-                <button onclick="toggleQuickBgModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+                <div class="flex items-center space-x-2">
+                    <span id="evtModalCategoryBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/20 text-cyan-300 uppercase font-mono">Event</span>
+                    <span id="evtModalGradeBadge" class="px-2 py-0.5 rounded-full text-[10px] bg-slate-950 text-slate-400 border border-slate-800 font-mono">06 - Science</span>
+                </div>
+                <button onclick="closeEventDetailModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <p class="text-xs text-slate-400">Teacher / Admin control to customize background photo for this page or globally.</p>
-            <div class="space-y-3">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-300 mb-1">Upload Photo / Image:</label>
-                    <input type="file" id="quickBgFile" accept="image/*" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2 text-xs text-slate-300 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-amber-500 file:text-slate-950 file:font-bold file:text-xs">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-300 mb-1">Or Image URL:</label>
-                    <input type="url" id="quickBgUrl" placeholder="https://example.com/photo.jpg" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-400">
-                </div>
-                <div class="flex items-center space-x-2 pt-2">
-                    <button onclick="applyQuickBg(false)" class="flex-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-2 rounded-xl text-xs transition">Apply This Page</button>
-                    <button onclick="applyQuickBg(true)" class="flex-1 bg-rose-600 hover:bg-rose-500 text-white font-bold py-2 rounded-xl text-xs transition">Apply Globally</button>
-                </div>
-                <button onclick="resetQuickBg()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs py-1.5 rounded-xl border border-slate-700 transition">Reset to Default</button>
+            <h3 class="text-base font-bold font-cinzel text-slate-100" id="evtModalTitle">Event Title</h3>
+            <div class="space-y-2 text-xs text-slate-300 bg-slate-950/70 p-3 rounded-xl border border-slate-800">
+                <p><i class="fa-regular fa-calendar mr-2 text-amber-400"></i>Date: <span id="evtModalDate" class="font-mono font-bold text-slate-200">2026-08-20</span></p>
+                <p><i class="fa-regular fa-clock mr-2 text-cyan-400"></i>Time: <span id="evtModalTime" class="font-mono text-slate-200">08:30 AM - 10:30 AM</span></p>
+                <p id="evtModalDesc" class="text-slate-400 pt-1 text-[11px]">Description text...</p>
+            </div>
+            <div id="evtModalMeetingAction" class="pt-2">
+                <a id="evtModalJoinBtn" href="#" target="_blank" class="w-full bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center space-x-2 transition shadow-md">
+                    <i class="fa-solid fa-video"></i>
+                    <span>Join Microsoft Teams Meeting</span>
+                </a>
             </div>
         </div>
     </div>
@@ -465,28 +534,48 @@
 
         let stCalYear = 2026;
         let stCalMonth = 7; // August
+        let stCalViewMode = 'month'; // 'month', 'week', 'agenda'
 
         document.addEventListener('DOMContentLoaded', async () => {
             if (window.LMSCore) {
                 window.LMSCore.applyThemeAndBranding('student');
                 allStudents = await window.LMSCore.getStudents();
 
-                const urlParams = new URLSearchParams(window.location.search);
-                const queryId = urlParams.get('id');
+                const isAdmin = sessionStorage.getItem('admin_authenticated') === 'true';
+                const isStudent = sessionStorage.getItem('student_authenticated') === 'true';
+                const studentId = sessionStorage.getItem('student_id');
 
-                let targetIndex = 0;
-                if (queryId) {
-                    const found = allStudents.findIndex(s => s.student_info.student_id.toLowerCase() === queryId.toLowerCase());
-                    if (found !== -1) targetIndex = found;
+                let targetStudent = null;
+
+                if (isAdmin) {
+                    // Teacher/Admin can view any student or switch
+                    document.getElementById('teacherAdminBadge').classList.remove('hidden');
+                    document.getElementById('adminStudentSwitcherSection').classList.remove('hidden');
+                    document.getElementById('headerUserGreeting').textContent = "Educator Admin Mode";
+
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const queryId = urlParams.get('id');
+                    if (queryId) {
+                        targetStudent = allStudents.find(s => s.student_info.student_id.toLowerCase() === queryId.toLowerCase());
+                    }
+                    if (!targetStudent) targetStudent = allStudents[0];
+                    renderStudentSwitcherPills();
+                } else if (isStudent && studentId) {
+                    // STRICT STUDENT PRIVACY: Student can ONLY view his/her own dashboard!
+                    targetStudent = allStudents.find(s => s.student_info.student_id.toLowerCase() === studentId.toLowerCase());
+                    document.getElementById('headerUserGreeting').textContent = sessionStorage.getItem('student_name') || "Student Account";
                 }
 
-                renderStudentSwitcherPills();
-                selectStudent(targetIndex);
+                if (!targetStudent) {
+                    targetStudent = allStudents[0];
+                }
+
+                selectStudent(targetStudent);
                 renderMonthButtons();
                 renderLiveHub();
                 renderNotifications();
                 renderSharedFiles();
-                renderCalendarGrid();
+                renderStCalendar();
             }
 
             document.getElementById('studentFileUploadForm').addEventListener('submit', (e) => {
@@ -533,8 +622,16 @@
             });
         });
 
+        function logoutSession() {
+            sessionStorage.removeItem('student_authenticated');
+            sessionStorage.removeItem('student_id');
+            sessionStorage.removeItem('student_name');
+            sessionStorage.removeItem('admin_authenticated');
+            window.location.href = 'index.html';
+        }
+
         function switchTab(tabId) {
-            ['progress', 'notifs', 'calendar', 'files', 'my_files'].forEach(t => {
+            ['progress', 'calendar', 'notifs', 'files', 'my_files'].forEach(t => {
                 const el = document.getElementById(`st-tab-${t}`);
                 const btn = document.getElementById(`tab-btn-${t}`);
                 if (t === tabId) {
@@ -558,22 +655,13 @@
                     st === currentStudent ? 'bg-amber-500 text-slate-950 border-amber-400 font-bold' : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-amber-400/50'
                 }`;
                 btn.textContent = st.student_info.name.split(' ')[0] + ` (${st.student_info.student_id})`;
-                btn.onclick = () => selectStudent(idx);
+                btn.onclick = () => selectStudent(st);
                 container.appendChild(btn);
             });
         }
 
-        function selectStudent(index) {
-            if (!allStudents[index]) return;
-            currentStudent = allStudents[index];
-
-            document.querySelectorAll('.st-pill').forEach((p, idx) => {
-                if (idx === index) {
-                    p.className = 'st-pill px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap transition border bg-amber-500 text-slate-950 border-amber-400';
-                } else {
-                    p.className = 'st-pill px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition border bg-slate-900 text-slate-300 border-slate-800 hover:border-amber-400/50';
-                }
-            });
+        function selectStudent(studentObj) {
+            currentStudent = studentObj;
 
             const info = currentStudent.student_info || {};
             const summary = currentStudent.summary || {};
@@ -792,6 +880,198 @@
             document.getElementById('uploadStudentFileModal').classList.toggle('hidden');
         }
 
+        // --- GOOGLE & TEAMS CALENDAR CONTROLS & VIEWS ---
+        function setStCalView(view) {
+            stCalViewMode = view;
+            ['month', 'week', 'agenda'].forEach(v => {
+                const btn = document.getElementById(`stCalBtn${v.charAt(0).toUpperCase() + v.slice(1)}`);
+                const viewEl = document.getElementById(`stCal${v.charAt(0).toUpperCase() + v.slice(1)}View`);
+                if (v === view) {
+                    btn.className = "px-3 py-1 rounded-lg bg-cyan-500 text-slate-950 font-bold transition";
+                    viewEl.classList.remove('hidden');
+                } else {
+                    btn.className = "px-3 py-1 rounded-lg text-slate-400 hover:text-slate-200 transition";
+                    viewEl.classList.add('hidden');
+                }
+            });
+            renderStCalendar();
+        }
+
+        function goToTodayStCal() {
+            stCalYear = 2026;
+            stCalMonth = 7; // August
+            renderStCalendar();
+        }
+
+        function navigateStCal(delta) {
+            stCalMonth += delta;
+            if (stCalMonth < 0) { stCalMonth = 11; stCalYear--; }
+            if (stCalMonth > 11) { stCalMonth = 0; stCalYear++; }
+            renderStCalendar();
+        }
+
+        function renderStCalendar() {
+            const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+            document.getElementById('stCalHeaderTitle').textContent = `${monthNames[stCalMonth]} ${stCalYear}`;
+
+            const events = window.LMSCore ? window.LMSCore.getCalendarEvents() : [];
+
+            if (stCalViewMode === 'month') {
+                renderStCalMonth(events);
+            } else if (stCalViewMode === 'week') {
+                renderStCalWeek(events);
+            } else if (stCalViewMode === 'agenda') {
+                renderStCalAgenda(events);
+            }
+        }
+
+        function renderStCalMonth(events) {
+            const grid = document.getElementById('stCalendarGrid');
+            grid.innerHTML = '';
+
+            const firstDay = new Date(stCalYear, stCalMonth, 1).getDay();
+            const daysInMonth = new Date(stCalYear, stCalMonth + 1, 0).getDate();
+
+            for (let i = 0; i < firstDay; i++) {
+                const emptyCell = document.createElement('div');
+                emptyCell.className = "gcal-day-cell opacity-30";
+                grid.appendChild(emptyCell);
+            }
+
+            for (let d = 1; d <= daysInMonth; d++) {
+                const dateStr = `${stCalYear}-${String(stCalMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                const dayEvents = events.filter(e => e.date === dateStr);
+                const isToday = (stCalYear === 2026 && stCalMonth === 7 && d === 15);
+
+                const cell = document.createElement('div');
+                cell.className = `gcal-day-cell ${isToday ? 'today' : ''} flex flex-col justify-between overflow-hidden`;
+
+                let chipsHtml = '';
+                dayEvents.forEach(e => {
+                    const bgColor = e.color || (e.category === 'Exam' ? '#e11d48' : e.category === 'Class' ? '#10b981' : '#f59e0b');
+                    chipsHtml += `
+                        <div onclick="showEventDetails('${e.id}')" class="gcal-event-chip text-white" style="background-color: ${bgColor};" title="${e.title} (${e.time})">
+                            <span class="w-1.5 h-1.5 rounded-full bg-white flex-shrink-0"></span>
+                            <span class="truncate">${e.time ? e.time.split(' ')[0] : ''} ${e.title}</span>
+                        </div>
+                    `;
+                });
+
+                cell.innerHTML = `
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-xs font-bold ${isToday ? 'bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded-full font-mono' : 'text-slate-300 font-mono'}">${d}</span>
+                        ${dayEvents.length > 0 ? `<span class="text-[10px] text-slate-400 font-mono">${dayEvents.length} event${dayEvents.length > 1 ? 's' : ''}</span>` : ''}
+                    </div>
+                    <div class="overflow-y-auto max-h-20 space-y-1">
+                        ${chipsHtml}
+                    </div>
+                `;
+
+                grid.appendChild(cell);
+            }
+        }
+
+        function renderStCalWeek(events) {
+            const body = document.getElementById('stWeekBodyGrid');
+            body.innerHTML = '';
+
+            const hours = ["08:00 AM", "09:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", "01:00 PM", "02:00 PM", "03:00 PM", "04:00 PM", "05:00 PM"];
+
+            hours.forEach(h => {
+                const row = document.createElement('div');
+                row.className = "gcal-time-slot-row";
+                
+                let cellsHtml = `<div class="gcal-time-col">${h}</div>`;
+                for (let day = 0; day < 7; day++) {
+                    const targetDate = 15 + day; // week around mid-August
+                    const dateStr = `2026-08-${String(targetDate).padStart(2, '0')}`;
+                    const slotEvents = events.filter(e => e.date === dateStr && (e.time || '').toLowerCase().includes(h.split(' ')[0].toLowerCase()));
+
+                    let slotContent = '';
+                    slotEvents.forEach(e => {
+                        slotContent += `
+                            <div onclick="showEventDetails('${e.id}')" class="text-[10px] p-1 rounded font-bold text-white truncate cursor-pointer" style="background-color: ${e.color || '#06b6d4'};">
+                                ${e.title}
+                            </div>
+                        `;
+                    });
+
+                    cellsHtml += `<div class="gcal-slot-cell">${slotContent}</div>`;
+                }
+
+                row.innerHTML = cellsHtml;
+                body.appendChild(row);
+            });
+        }
+
+        function renderStCalAgenda(events) {
+            const list = document.getElementById('stAgendaList');
+            list.innerHTML = '';
+
+            if (events.length === 0) {
+                list.innerHTML = '<p class="text-xs text-slate-400 p-4 text-center">No upcoming events scheduled.</p>';
+                return;
+            }
+
+            events.forEach(e => {
+                const item = document.createElement('div');
+                item.className = "glass-panel p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-slate-800 hover:border-cyan-400/40 transition";
+                item.innerHTML = `
+                    <div class="flex items-center space-x-4">
+                        <div class="w-12 h-12 rounded-2xl flex flex-col items-center justify-center font-bold text-white border" style="background-color: ${e.color || '#06b6d4'}22; border-color: ${e.color || '#06b6d4'};">
+                            <span class="text-sm font-mono">${e.date.split('-')[2]}</span>
+                            <span class="text-[9px] uppercase font-mono">Aug</span>
+                        </div>
+                        <div>
+                            <div class="flex items-center space-x-2">
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold text-white font-mono" style="background-color: ${e.color || '#06b6d4'};">${e.category}</span>
+                                <span class="text-xs text-slate-400 font-mono"><i class="fa-regular fa-clock mr-1"></i>${e.time}</span>
+                            </div>
+                            <h4 class="text-sm font-bold font-cinzel text-slate-100 mt-1">${e.title}</h4>
+                            <p class="text-xs text-slate-400">${e.description || ''}</p>
+                        </div>
+                    </div>
+
+                    ${e.meetingLink ? `
+                        <a href="${e.meetingLink}" target="_blank" class="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold px-4 py-2 rounded-xl text-xs flex items-center justify-center space-x-1.5 transition shadow-md">
+                            <i class="fa-solid fa-video"></i>
+                            <span>Join Session</span>
+                        </a>
+                    ` : ''}
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function showEventDetails(evtId) {
+            const events = window.LMSCore ? window.LMSCore.getCalendarEvents() : [];
+            const evt = events.find(e => e.id === evtId);
+            if (!evt) return;
+
+            document.getElementById('evtModalTitle').textContent = evt.title;
+            document.getElementById('evtModalDate').textContent = evt.date;
+            document.getElementById('evtModalTime').textContent = evt.time;
+            document.getElementById('evtModalDesc').textContent = evt.description || 'No additional instructions provided.';
+            document.getElementById('evtModalCategoryBadge').textContent = evt.category;
+            document.getElementById('evtModalGradeBadge').textContent = evt.grade || '06 - Science';
+
+            const joinAction = document.getElementById('evtModalMeetingAction');
+            const joinBtn = document.getElementById('evtModalJoinBtn');
+            if (evt.meetingLink) {
+                joinBtn.href = evt.meetingLink;
+                joinBtn.innerHTML = `<i class="fa-solid fa-video mr-1.5"></i>Join on ${evt.meetingPlatform || 'Microsoft Teams'}`;
+                joinAction.classList.remove('hidden');
+            } else {
+                joinAction.classList.add('hidden');
+            }
+
+            document.getElementById('eventDetailModal').classList.remove('hidden');
+        }
+
+        function closeEventDetailModal() {
+            document.getElementById('eventDetailModal').classList.add('hidden');
+        }
+
         // Initialize and Update Visual Charts
         function initCharts() {
             if (!currentStudent) return;
@@ -912,7 +1192,7 @@
             document.getElementById('liveBannerTitle').textContent = wa.title || "Live Class WhatsApp Support";
             document.getElementById('liveGradeBadge').textContent = wa.grade || "Grade 06";
             document.getElementById('directWhatsappBtn').href = window.LMSCore.getWhatsappDirectUri(`Hello Teacher, this is ${currentStudent ? currentStudent.student_info.name : 'a student'} from ${currentStudent ? currentStudent.student_info.grade_class : 'Grade 06'}.`);
-            document.getElementById('zoomClassBtn').href = zm.meetingUrl || "https://zoom.us";
+            document.getElementById('zoomClassBtn').href = zm.meetingUrl || "https://teams.microsoft.com";
         }
 
         // Grade Notices & Announcements
@@ -974,97 +1254,6 @@
                 `;
                 container.appendChild(card);
             });
-        }
-
-        // Academic Calendar
-        function navigateStCal(delta) {
-            stCalMonth += delta;
-            if (stCalMonth < 0) { stCalMonth = 11; stCalYear--; }
-            if (stCalMonth > 11) { stCalMonth = 0; stCalYear++; }
-            renderCalendarGrid();
-        }
-
-        function renderCalendarGrid() {
-            const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-            document.getElementById('stCalMonthHeader').textContent = `${monthNames[stCalMonth]} ${stCalYear}`;
-
-            const grid = document.getElementById('stCalendarGrid');
-            grid.innerHTML = '';
-
-            const firstDay = new Date(stCalYear, stCalMonth, 1).getDay();
-            const daysInMonth = new Date(stCalYear, stCalMonth + 1, 0).getDate();
-
-            const events = window.LMSCore ? window.LMSCore.getCalendarEvents() : [];
-
-            for (let i = 0; i < firstDay; i++) {
-                const emptyCell = document.createElement('div');
-                emptyCell.className = "h-24 bg-slate-950/30 rounded-xl border border-slate-900/50";
-                grid.appendChild(emptyCell);
-            }
-
-            for (let d = 1; d <= daysInMonth; d++) {
-                const dateStr = `${stCalYear}-${String(stCalMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-                const dayEvents = events.filter(e => e.date === dateStr);
-
-                const cell = document.createElement('div');
-                cell.className = "h-24 bg-slate-950/70 rounded-xl border border-slate-800 p-1.5 flex flex-col justify-between overflow-hidden text-left hover:border-amber-400/40 transition";
-
-                let evtBadges = '';
-                dayEvents.forEach(e => {
-                    evtBadges += `
-                        <div class="text-[9px] bg-rose-500/20 border border-rose-500/40 text-rose-300 px-1 py-0.5 rounded truncate font-mono mt-0.5" title="${e.title} (${e.time})">
-                            ${e.title}
-                        </div>
-                    `;
-                });
-
-                cell.innerHTML = `
-                    <div class="flex justify-between items-center">
-                        <span class="text-xs font-bold ${dayEvents.length > 0 ? 'text-amber-400' : 'text-slate-400'} font-mono">${d}</span>
-                        ${dayEvents.length > 0 ? '<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>' : ''}
-                    </div>
-                    <div class="overflow-y-auto max-h-16 space-y-0.5">
-                        ${evtBadges}
-                    </div>
-                `;
-
-                grid.appendChild(cell);
-            }
-        }
-
-        function toggleQuickBgModal() {
-            document.getElementById('quickBgModal').classList.toggle('hidden');
-        }
-
-        function applyQuickBg(isGlobal) {
-            const fileInput = document.getElementById('quickBgFile');
-            const urlInput = document.getElementById('quickBgUrl');
-            const targetKey = isGlobal ? 'global' : 'student';
-
-            if (fileInput.files && fileInput.files[0]) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    window.LMSCore.savePageBackground(targetKey, e.target.result);
-                    window.LMSCore.applyBackground('student');
-                    toggleQuickBgModal();
-                    alert(`Background photo saved ${isGlobal ? 'globally for all pages' : 'for this page'}!`);
-                };
-                reader.readAsDataURL(fileInput.files[0]);
-            } else if (urlInput.value.trim() !== '') {
-                window.LMSCore.savePageBackground(targetKey, urlInput.value.trim());
-                window.LMSCore.applyBackground('student');
-                toggleQuickBgModal();
-                alert(`Background photo saved ${isGlobal ? 'globally for all pages' : 'for this page'}!`);
-            } else {
-                alert('Please upload an image file or enter an image URL.');
-            }
-        }
-
-        function resetQuickBg() {
-            window.LMSCore.savePageBackground('student', '');
-            window.LMSCore.applyBackground('student');
-            toggleQuickBgModal();
-            alert('Background reset to default.');
         }
     </script>
 </body>
